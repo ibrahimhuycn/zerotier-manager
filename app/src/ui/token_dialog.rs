@@ -148,9 +148,19 @@ pub fn present(
                     spinner.set_visible(false);
                     test.set_sensitive(true);
                     match result {
-                        Ok(status) => {
-                            let who = status.account_email().unwrap_or("this account").to_string();
-                            say(&format!("Connected as {who}"), true);
+                        Ok(validation) => {
+                            // No fallback identity: without an email we simply
+                            // do not claim one.
+                            let who = validation
+                                .email
+                                .as_deref()
+                                .map(|email| format!(" as {email}"))
+                                .unwrap_or_default();
+                            let networks = match validation.networks {
+                                1 => "1 network".to_string(),
+                                count => format!("{count} networks"),
+                            };
+                            say(&format!("Connected{who} — {networks}"), true);
                             *validated.borrow_mut() = Some(raw);
                             save.set_sensitive(true);
                         }

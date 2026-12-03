@@ -47,7 +47,7 @@ Out of scope items are listed in §11.
 
 ## 5. Flows
 
-**5.1 First run.** Launch → no keyring item → modal token dialog. The user pastes a token minted in ZeroTier Central (out of band), presses **Test token**, which calls `GET /status`. Failure stays in the dialog with the classified message. Success reveals the account email and server version; **Store** writes the keyring item and the dialog closes into the network list. Nothing is stored before validation succeeds, and the dialog cannot be dismissed into the app — a **Quit** button exits instead.
+**5.1 First run.** Launch → no keyring item → modal token dialog. The user pastes a token minted in ZeroTier Central (out of band), presses **Test token**, which proves it with `GET /network` — the authenticated call the app needs anyway. `GET /status` is read only for the account email: it answers `200` even for a token the controller will reject (the spec declares no `401` for it), so it can never be the proof. Failure stays in the dialog with the classified message. Success reports the account email (when the API discloses one) and how many networks the token can read; **Store** writes the keyring item and the dialog closes into the network list. Nothing is stored before validation succeeds, and the dialog cannot be dismissed into the app — a **Quit** button exits instead.
 
 **5.2 Launch with a token.** The token is read from the keyring only when a call needs it; the sidebar loads networks immediately.
 
@@ -122,7 +122,7 @@ A failed **write** never replaces the list; only a failed **list read** shows th
 ## 10. Acceptance criteria
 
 - [ ] **AC1** With no keyring item, launch shows the token dialog and no network list behind it.
-- [ ] **AC2** An invalid token fails *Test token*, shows the classified message, and stores nothing.
+- [ ] **AC2** An invalid token fails *Test token*, shows the classified message, and stores nothing — including when `GET /status` answers `200` for it.
 - [ ] **AC3** A valid token shows the account email and, on *Store*, survives an app restart without re-entry.
 - [ ] **AC4** The sidebar lists the account's networks with "N of M members authorized" and never shows an online count.
 - [ ] **AC5** Opening a network lists every member with name, node ID, IP assignments, last seen and client version when available.

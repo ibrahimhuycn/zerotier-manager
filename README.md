@@ -25,7 +25,7 @@ The GUI lives behind the `gui` feature so the API, secret and config layers buil
 The ZeroTier mark is a trademark of ZeroTier, Inc.; this app is unofficial. See
 [`docs/resources/icons/README.md`](docs/resources/icons/README.md) for provenance and variants.
 
-Then launch **ZeroTier Manager** from the app grid. First run asks for an API token, validates it with `GET /status`, and only then stores it in the login keyring.
+Then launch **ZeroTier Manager** from the app grid. First run asks for an API token, proves it with `GET /network`, and only then stores it in the login keyring.
 
 ## Run
 

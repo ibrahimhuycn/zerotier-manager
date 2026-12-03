@@ -54,6 +54,15 @@ pub fn parse_base_url(raw: &str) -> Result<Url, ApiError> {
     Ok(url)
 }
 
+/// What a successful token check proves.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Validation {
+    /// Only available when `GET /status` reports a user; never required.
+    pub email: Option<String>,
+    /// Networks the token can read. Proves the token is accepted.
+    pub networks: usize,
+}
+
 #[derive(Clone)]
 pub struct ApiClient {
     http: Client,
@@ -122,7 +131,26 @@ impl ApiClient {
         decode(request.send().await.map_err(network_error)?).await
     }
 
-    pub async fn validate_token(&self, token: &str) -> Result<Status, ApiError> {
+    /// Prove a token works before storing it.
+    ///
+    /// `GET /status` answers `200` even for a token the controller will reject
+    /// (the spec declares no `401` for it), so it cannot validate on its own.
+    /// `GET /network` is the authenticated call the app needs anyway; the
+    /// account email is then read best-effort for the confirmation message.
+    pub async fn validate_token(&self, token: &str) -> Result<Validation, ApiError> {
+        let networks = self.list_networks(token).await?;
+        let email = self
+            .fetch_status(token)
+            .await
+            .ok()
+            .and_then(|status| status.account_email().map(str::to_owned));
+        Ok(Validation {
+            email,
+            networks: networks.len(),
+        })
+    }
+
+    async fn fetch_status(&self, token: &str) -> Result<Status, ApiError> {
         let request = self.authorized(self.endpoint("status")?, token);
         decode(request.send().await.map_err(network_error)?).await
     }
@@ -314,8 +342,13 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn validates_a_token_through_status() {
+    async fn validates_a_token_through_an_authenticated_call() {
         let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/network"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(network_json()))
+            .mount(&server)
+            .await;
         Mock::given(method("GET"))
             .and(path("/status"))
             .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -326,8 +359,32 @@ mod tests {
             .await;
 
         let client = ApiClient::new(&server.uri()).unwrap();
-        let status = client.validate_token(TOKEN).await.unwrap();
-        assert_eq!(status.account_email(), Some("me@example.com"));
+        let validation = client.validate_token(TOKEN).await.unwrap();
+        assert_eq!(validation.email.as_deref(), Some("me@example.com"));
+        assert_eq!(validation.networks, 1);
+    }
+
+    /// The bug this guards: `/status` is 200 for a bad token, so a status-only
+    /// check reported "connected" and stored something that could never work.
+    #[tokio::test]
+    async fn a_200_status_does_not_make_a_rejected_token_valid() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path("/status"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+                "version": "1.6.5"
+            })))
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .and(path("/network"))
+            .respond_with(ResponseTemplate::new(401))
+            .mount(&server)
+            .await;
+
+        let client = ApiClient::new(&server.uri()).unwrap();
+        let error = client.validate_token("not-a-real-token").await.unwrap_err();
+        assert!(matches!(error, ApiError::Unauthorized), "{error:?}");
     }
 
     #[tokio::test]

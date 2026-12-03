@@ -79,6 +79,21 @@ async fn invalid_token_is_unauthorized() {
 }
 
 #[tokio::test]
+async fn validation_only_trusts_an_authenticated_call() {
+    let client = ApiClient::new(&spawn_mock().await).expect("client");
+
+    let error = client
+        .validate_token("invalid")
+        .await
+        .expect_err("a rejected token must not validate");
+    assert!(matches!(error, ApiError::Unauthorized), "{error:?}");
+
+    let validation = client.validate_token(TOKEN).await.expect("valid");
+    assert_eq!(validation.networks, 3);
+    assert_eq!(validation.email.as_deref(), Some("mock@example.com"));
+}
+
+#[tokio::test]
 async fn empty_network_lists_zero_members() {
     let client = ApiClient::new(&spawn_mock().await).expect("client");
     let members = client

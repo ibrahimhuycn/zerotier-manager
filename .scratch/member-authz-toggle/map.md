@@ -7,6 +7,7 @@ A **PRD** (`docs/prd/`) and an **implementation plan** (`docs/plans/`) for a GNO
 ## Notes
 
 - Domain: ZeroTier Central API v1, contract at `docs/api/zerotier-api-spec-v1.json`. Three calls carry the whole app: `GET /network`, `GET /network/{networkID}/member`, `POST /network/{networkID}/member/{memberID}` with `{"config":{"authorized":true|false}}`. `memberID` is the 10-hex node ID. No `PUT`/`PATCH`. `404` means the member record never existed. Deauthorize ≠ remove.
+- **`GET /status` answers `200` for an invalid token** (the spec declares no `401` on it), so it proves nothing; only `GET /network` is evidence.
 - **The two list endpoints declare no response schema** (`200` with no `content`), so list models are hand-derived. Plan risk.
 - Stack fixed by the dev: Rust 1.100; gtk4 0.11.5 (MSRV 1.92; system GTK 4.24.2); libadwaita 0.9.2 (system Adw 1.10.0). Build needs `gtk4-devel` + `libadwaita-devel` + `pkgconf`, none installed yet.
 - Skills every session should consult: `grilling`, `domain-modeling`.
