@@ -91,6 +91,15 @@ means uninstalling before any future update can be installed. This is a
 self-signed sideloading key, not a Play upload key, and R8 is off — enabling
 minification and resource shrinking would cut the 14 MB APK roughly in half.
 
+## F-Droid
+
+Metadata for a submission lives in `fastlane/metadata/android/en-US/`, and the
+build recipe plus the caveats are in [`FDROID.md`](FDROID.md).
+
+## License
+
+GNU General Public License, version 3 or later — see [`../LICENSE`](../LICENSE).
+
 ## Icon
 
 The launcher icon is the **Quantum** ZeroTier mark, deliberately different from

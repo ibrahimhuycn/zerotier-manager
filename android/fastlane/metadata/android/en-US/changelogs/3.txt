@@ -1,0 +1,4 @@
+* Fingerprint or screen lock on launch and whenever the app leaves the foreground
+* FLAG_SECURE: no recents thumbnail, screenshots refused
+* Sort members by name, IP address or last seen
+* Copy any IP address from its row

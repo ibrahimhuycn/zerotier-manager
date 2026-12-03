@@ -106,6 +106,11 @@ data/                 .desktop entry and app icon (SVG + 48–512px PNG)
 docs/resources/icons/ ZeroTier brand icon zips and provenance
 ```
 
+## License
+
+GNU General Public License, version 3 or later — see [`LICENSE`](LICENSE). The
+Android app is prepared for F-Droid: [`android/FDROID.md`](android/FDROID.md).
+
 ## Docs
 
 - [`docs/prd/0001-member-authorization-toggle.md`](docs/prd/0001-member-authorization-toggle.md) — what and for whom
