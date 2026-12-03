@@ -65,39 +65,84 @@ Notes for whoever writes the recipe:
 
 ## Ready-to-paste RFP text
 
-Open <https://gitlab.com/fdroid/rfp/-/issues/new> and paste:
+Open <https://gitlab.com/fdroid/rfp/-/issues/new> and paste the body below.
+(An MR to `fdroiddata` with the drafted recipe is the other route; the RFP gives
+you the automated review first.)
+
+Verified before filling the boxes: the package is not in the F-Droid index
+(`/api/v1/packages/…` → 404), not in `fdroiddata`, and no RFP issue exists.
 
 ```markdown
-### App details
-- **Name**: ZeroTier Manager
-- **Package**: mv.nis.zerotier.manager
-- **Source**: https://github.com/ibrahimhuycn/zerotier-manager (Android app in `android/`)
-- **Licence**: GPL-3.0-or-later
-- **Categories**: Connectivity
-- **Issue tracker**: https://github.com/ibrahimhuycn/zerotier-manager/issues
+* [x] The app complies with the [inclusion criteria](https://f-droid.org/docs/Inclusion_Policy/?title=Inclusion_Policy).
+* [x] The app is not already [listed](https://gitlab.com/search?scope=issues&group_id=28397) in the repo or issue tracker.
+* [x] The app has not already [been requested](https://gitlab.com/search?scope=issues&project_id=2167965)
+* [x] The upstream app source code repo contains the app metadata _(summary/description/images/changelog/etc)_ in a [Fastlane](https://gitlab.com/snippets/1895688) or [Triple-T](https://gitlab.com/snippets/1901490) folder structure
+* [x] The original app author has been notified, and does not oppose the inclusion.
+* [ ] Optionally [donated](https://f-droid.org/donate/) to support the maintenance of this app in F-Droid.
 
-### Description
-Unofficial client for the ZeroTier Central API. It lists the networks an API
-token can see, lists a network's members, and toggles one member's authorization.
-The token is proven with GET /network before storage, sealed by the Android
-Keystore, and the UI sits behind the device's fingerprint or screen lock.
-FLAG_SECURE keeps members out of the task switcher and screenshots.
+#### APPLICATION ID: mv.nis.zerotier.manager
 
-### Antifeatures
-- **NonFreeNet**: requires a ZeroTier Central account and an API token.
+```yaml
+Categories:
+ - Connectivity
+License: GPL-3.0-or-later
 
-### Build
-Gradle (wrapper 8.13, JDK 21), `subdir: android`, `assembleRelease`, output
-`app/build/outputs/apk/release/app-release-unsigned.apk`. No signing config is
-committed, so the release build is unsigned and F-Droid can sign it. Versions are
-tagged (`v0.1.3`) and the recipe can sed `versionCode`/`versionName`.
+AuthorName: Ibrahim Hussain
+AuthorWebSite: https://github.com/ibrahimhuycn
 
-### Notes
-- No proprietary dependencies, no trackers, no Play Services, no analytics.
-- The repository also contains a Rust/GTK desktop client; only `android/` is needed.
-- Trademark: "ZeroTier" is a trademark of ZeroTier, Inc. The app is unofficial,
-  says so in its About screen, and uses the distinct "Quantum" ZeroTier mark.
+WebSite: https://github.com/ibrahimhuycn/zerotier-manager
+SourceCode: https://github.com/ibrahimhuycn/zerotier-manager
+IssueTracker: https://github.com/ibrahimhuycn/zerotier-manager/issues
+
+AutoName: ZeroTier Manager
+
+RepoType: git
+Repo: https://github.com/ibrahimhuycn/zerotier-manager.git
 ```
+
+Why do you want this app added to F-Droid:
+
+> F-Droid has no client for ZeroTier network administration. The official
+> ZeroTier app is not here, and flipping a member's authorization from a phone
+> otherwise means the proprietary web console. This app does exactly one job with
+> one API call, has no trackers, no proprietary dependencies and no Play Services,
+> and is small enough to audit in an afternoon.
+
+Summary:
+
+> Toggle a ZeroTier member's authorization
+
+Description:
+
+> Unofficial client for the ZeroTier Central API. It lists the networks an API
+> token can see, lists a network's members, and flips one member's "authorized"
+> flag on or off.
+>
+> * Collapsible network sidebar with authorized/total counts
+> * Member list with node ID, IP assignments, client version and last seen
+> * Copy any IP address with one tap
+> * Sort by name, IP address or last seen; search by name or node ID
+> * The switch only moves after the server confirms the change
+>
+> The API token is proven with GET /network before being stored, then sealed by
+> the Android Keystore. The UI sits behind the device's fingerprint or screen
+> lock on launch and whenever the app leaves the foreground, and FLAG_SECURE
+> keeps members out of the task switcher and screenshots.
+>
+> Requires a ZeroTier account and an API token from ZeroTier Central
+> (NonFreeNet). Not affiliated with, endorsed by, or sponsored by ZeroTier, Inc.
+```
+
+### Build notes for the recipe
+
+- The Android app lives in `android/` — the repository also contains a Rust/GTK
+  desktop client, so the build entry needs `subdir: android`.
+- `gradle: [assembleRelease]`, output
+  `app/build/outputs/apk/release/app-release-unsigned.apk`; no signing config is
+  committed, so the build is unsigned and F-Droid signs it.
+- The Gradle wrapper pins 8.13 and needs JDK 17–21.
+- Versions are tagged (`v0.1.3`) and `versionCode`/`versionName` are literals in
+  `android/app/build.gradle.kts`, ready for a `sed` in `prebuild`.
 
 ## Name and trademark
 
