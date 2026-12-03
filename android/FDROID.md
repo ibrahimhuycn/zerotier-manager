@@ -54,8 +54,8 @@ RepoType: git
 Repo: https://github.com/ibrahimhuycn/zerotier-manager.git
 
 Builds:
-  - versionName: 0.1.2
-    versionCode: 3
+  - versionName: 0.1.4
+    versionCode: 5
     commit: v0.1.2
     subdir: android
     gradle:
@@ -68,8 +68,8 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.1.2
-CurrentVersionCode: 3
+CurrentVersion: 0.1.4
+CurrentVersionCode: 5
 ```
 
 Notes for whoever writes the recipe:
@@ -141,7 +141,7 @@ otherwise close the enclosing fence).
   `app/build/outputs/apk/release/app-release-unsigned.apk`; no signing config is
   committed, so the build is unsigned and F-Droid signs it.
 - The Gradle wrapper pins 8.13 and needs JDK 17–21.
-- Versions are tagged (`v0.1.3`) and `versionCode`/`versionName` are literals in
+- Versions are tagged (`v0.1.4`) and `versionCode`/`versionName` are literals in
   `android/app/build.gradle.kts`, ready for a `sed` in `prebuild`.
 
 ## Name and trademark

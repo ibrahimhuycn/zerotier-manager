@@ -4,7 +4,7 @@ Kotlin + Jetpack Compose + OkHttp. Same behaviour as the desktop app, no shared
 Rust code: the API contract is simple enough that duplicating it in ~200 lines of
 Kotlin was cheaper than an NDK/UniFFI pipeline.
 
-**0.1.3** — signed APK in the [latest release](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest).
+**0.1.4** — signed APK in the [latest release](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest).
 
 ## What it does
 

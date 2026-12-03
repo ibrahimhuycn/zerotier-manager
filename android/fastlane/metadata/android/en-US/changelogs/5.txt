@@ -1,0 +1,2 @@
+* Fix: the client version no longer renders as "vv1.16.2"
+* First JVM unit tests: version label, sorting, and row stability on toggle
