@@ -55,8 +55,14 @@ pub fn present(
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     buttons.set_halign(gtk::Align::End);
 
-    let cancel = gtk::Button::with_label("Cancel");
-    cancel.set_visible(!first_run);
+    // First run cannot be dismissed into the app (there is no token), so the
+    // secondary button is an explicit way out rather than a Cancel.
+    let cancel = gtk::Button::with_label(if first_run { "Quit" } else { "Cancel" });
+    cancel.set_tooltip_text(Some(if first_run {
+        "Exit ZeroTier Manager"
+    } else {
+        "Close without replacing the token"
+    }));
 
     let test = gtk::Button::with_label("Test token");
     test.add_css_class("suggested-action");
@@ -206,8 +212,15 @@ pub fn present(
 
     {
         let dialog = dialog.clone();
+        let application = parent.application();
         cancel.connect_clicked(move |_| {
-            dialog.close();
+            if first_run {
+                if let Some(application) = application.as_ref() {
+                    application.quit();
+                }
+            } else {
+                dialog.close();
+            }
         });
     }
 

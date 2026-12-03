@@ -47,7 +47,7 @@ Out of scope items are listed in §11.
 
 ## 5. Flows
 
-**5.1 First run.** Launch → no keyring item → modal token dialog. The user pastes a token minted in ZeroTier Central (out of band), presses **Test token**, which calls `GET /status`. Failure stays in the dialog with the classified message. Success reveals the account email and server version; **Store** writes the keyring item and the dialog closes into the network list. Nothing is stored before validation succeeds.
+**5.1 First run.** Launch → no keyring item → modal token dialog. The user pastes a token minted in ZeroTier Central (out of band), presses **Test token**, which calls `GET /status`. Failure stays in the dialog with the classified message. Success reveals the account email and server version; **Store** writes the keyring item and the dialog closes into the network list. Nothing is stored before validation succeeds, and the dialog cannot be dismissed into the app — a **Quit** button exits instead.
 
 **5.2 Launch with a token.** The token is read from the keyring only when a call needs it; the sidebar loads networks immediately.
 
