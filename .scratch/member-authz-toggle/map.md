@@ -12,7 +12,7 @@ A **PRD** (`docs/prd/`) and an **implementation plan** (`docs/plans/`) for a GNO
 - Skills every session should consult: `grilling`, `domain-modeling`.
 - Execution override: the default "decisions only" is lifted **only** for writing the PRD and plan. Building, packaging or shipping the app stays out.
 - Testing needs no live account: a mock API (workspace member `mock/`, axum) reproduces the four endpoints and every failure class by header.
-- Tracker: local markdown. Repo is not a git repo yet.
+- Tracker: local markdown. The repo is a git repository (branch `main`); the map and every ticket are committed.
 - Target machine: Fedora 45, GNOME Shell 51.1, Wayland.
 - Secret Service **does** answer on this machine's session bus: a probe stored, read back and deleted an item through `oo7`. The `gnome-keyring` RPM is not installed, so the missing-keyring path is code-complete but untested here.
 
