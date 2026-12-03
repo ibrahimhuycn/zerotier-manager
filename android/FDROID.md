@@ -15,6 +15,14 @@ merge request against [`fdroiddata`](https://gitlab.com/fdroid/fdroiddata) addin
 - [ ] **Public source repository** — the repo is currently **private**, and F-Droid only builds publicly available source.
 - [ ] Signing change acknowledged: F-Droid's APK is signed with *their* key, so anyone running a locally built APK must uninstall it first.
 
+## Fastlane state
+
+Complete for the minimum: `title.txt`, `short_description.txt` (40 chars),
+`full_description.txt` (single-line basic HTML, ~1 kB), `images/icon.png`
+(512×512), `images/featureGraphic.png` (1024×500), and
+`changelogs/<versionCode>.txt`. **Phone screenshots are still missing** —
+`FLAG_SECURE` blocks capture, so they need a debug build with the flag disabled.
+
 ## Antifeatures
 
 The app needs an account on **ZeroTier Central** (`api.zerotier.com`), a
