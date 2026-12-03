@@ -8,7 +8,7 @@ A small GNOME app (Rust, GTK4 + libadwaita) that lists your ZeroTier networks, l
 
 ```sh
 sudo dnf install gtk4-devel libadwaita-devel pkgconf   # build
-sudo dnf install gnome-keyring                          # run (Secret Service)
+# runtime: any Secret Service provider, e.g. gnome-keyring
 cargo build --release --features gui
 ```
 

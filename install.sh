@@ -37,4 +37,15 @@ command -v gtk-update-icon-cache >/dev/null 2>&1 &&
   gtk-update-icon-cache -f -t "$ICON_DIR" >/dev/null 2>&1 || true
 
 echo "Installed to $PREFIX/bin/zerotier-manager"
-echo "Runtime dependency: gnome-keyring (sudo dnf install gnome-keyring)"
+
+# Any Secret Service implementation will do (gnome-keyring, KWallet's compat
+# shim, ...). Probe the interface rather than naming a package.
+if command -v gdbus >/dev/null 2>&1 &&
+   gdbus introspect --session --dest org.freedesktop.secrets \
+     --object-path /org/freedesktop/secrets 2>/dev/null |
+     grep -q 'org\.freedesktop\.Secret\.Service'; then
+  echo "Secret Service: available"
+else
+  echo "Secret Service: not found on the session bus."
+  echo "  Install one (e.g. sudo dnf install gnome-keyring) and log in again."
+fi

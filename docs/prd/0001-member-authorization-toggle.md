@@ -84,7 +84,7 @@ Out of scope items are listed in §11.
 
 **Threat model.** Defends the token at rest on disk, in backups, and against other unprivileged local users. Does not defend an unlocked, compromised session, root, or a keylogger — the login keyring's own guarantee, inherited.
 
-**Storage.** One Secret Service item through `oo7`, attributes `application=zerotier-manager`, `purpose=zerotier-central-api-token`, `user=<login>`, label "ZeroTier Central API token". `gnome-keyring` is a runtime dependency; a missing or locked keyring is a blocking status page with the exact `dnf install gnome-keyring` command, never a plaintext fallback.
+**Storage.** One Secret Service item through `oo7`, attributes `application=zerotier-manager`, `purpose=zerotier-central-api-token`, `user=<login>`, label "ZeroTier Central API token". A Secret Service provider (`gnome-keyring` on a stock GNOME; KWallet's compat shim also works) is a runtime dependency; a missing or locked keyring is a blocking status page naming the `dnf install gnome-keyring` command, never a plaintext fallback.
 
 **Use.** The token is read immediately before each call, held in a zeroizing wrapper, and dropped when the call completes. It is never cached for the process lifetime.
 
