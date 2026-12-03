@@ -62,7 +62,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.2", "fd00::2"],
                     1_712_000_000_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "abcdef0124",
@@ -70,7 +70,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.3"],
                     1_712_000_100_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "abcdef0125",
@@ -78,7 +78,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.4"],
                     1_711_999_000_000,
-                    Some("1.12.2"),
+                    Some("v1.12.2"),
                 ),
                 member(
                     "abcdef0126",
@@ -86,7 +86,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     false,
                     &[],
                     1_711_000_000_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "abcdef0127",
@@ -94,7 +94,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.10", "10.0.0.11", "fd00::10"],
                     1_712_000_200_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member("abcdef0128", None, false, &[], 0, None),
                 member(
@@ -103,7 +103,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.20"],
                     1_710_000_000_000,
-                    Some("1.10.6"),
+                    Some("v1.10.6"),
                 ),
                 member(
                     "abcdef012a",
@@ -111,7 +111,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     false,
                     &[],
                     1_710_500_000_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "abcdef012b",
@@ -119,7 +119,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.30"],
                     1_712_000_300_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "abcdef012c",
@@ -127,7 +127,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.40"],
                     1_709_000_000_000,
-                    Some("1.8.9"),
+                    Some("v1.8.9"),
                 ),
                 member(
                     "abcdef012d",
@@ -143,7 +143,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.0.0.50"],
                     1_707_000_000_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
             ],
         },
@@ -158,7 +158,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.1.0.2"],
                     1_712_000_400_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "deadbeef02",
@@ -166,7 +166,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     true,
                     &["10.1.0.3"],
                     1_712_000_500_000,
-                    Some("1.14.0"),
+                    Some("v1.14.0"),
                 ),
                 member(
                     "deadbeef03",
@@ -174,7 +174,7 @@ pub fn networks() -> Vec<NetworkSeed> {
                     false,
                     &[],
                     0,
-                    Some("1.6.4"),
+                    Some("v1.6.4"),
                 ),
                 member("deadbeef04", None, false, &[], 0, None),
             ],

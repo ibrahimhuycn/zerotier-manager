@@ -320,10 +320,27 @@ fn build_row(
     row
 }
 
+/// Central already sends `clientVersion` as `v1.16.2`; add a `v` only when the
+/// string does not carry one, so it never renders as `vv1.16.2`.
+fn version_label(raw: &str) -> String {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return String::new();
+    }
+    if trimmed.starts_with('v') || trimmed.starts_with('V') {
+        trimmed.to_string()
+    } else {
+        format!("v{trimmed}")
+    }
+}
+
 fn meta_line(member: &Member) -> String {
     let mut parts = vec![format!("node {}", member.node_id())];
     if let Some(version) = member.client_version.as_deref() {
-        parts.push(format!("v{version}"));
+        let label = version_label(version);
+        if !label.is_empty() {
+            parts.push(label);
+        }
     }
     if let Some(millis) = member.last_seen_millis() {
         parts.push(format!("seen {}", relative_time(millis)));
@@ -401,6 +418,24 @@ mod tests {
             last_seen: Some(seen),
             client_version: None,
         }
+    }
+
+    #[test]
+    fn version_is_never_double_prefixed() {
+        assert_eq!(version_label("v1.16.2"), "v1.16.2");
+        assert_eq!(version_label("V1.16.2"), "V1.16.2");
+        assert_eq!(version_label("1.16.2"), "v1.16.2");
+        assert_eq!(version_label("  1.16.2 "), "v1.16.2");
+        assert_eq!(version_label(""), "");
+        assert_eq!(version_label("   "), "");
+    }
+
+    #[test]
+    fn meta_line_shows_the_version_once() {
+        let mut member = member("laptop", "abcdef0123", true, &["10.0.0.2"], 0);
+        member.client_version = Some("v1.16.2".to_string());
+        assert!(meta_line(&member).contains("v1.16.2"));
+        assert!(!meta_line(&member).contains("vv1.16.2"));
     }
 
     #[test]

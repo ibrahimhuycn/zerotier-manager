@@ -95,6 +95,16 @@ object MemberSorting {
     }
 }
 
+/**
+ * Central already sends `clientVersion` as `v1.16.2`; add a `v` only when it is
+ * missing, so the row never reads `vv1.16.2`.
+ */
+fun versionLabel(raw: String?): String {
+    val trimmed = raw?.trim().orEmpty()
+    if (trimmed.isEmpty()) return ""
+    return if (trimmed.startsWith("v", ignoreCase = true)) trimmed else "v$trimmed"
+}
+
 fun relativeTime(millis: Long): String {
     val seconds = ((System.currentTimeMillis() - millis).coerceAtLeast(0)) / 1000
     return when {

@@ -425,7 +425,7 @@ private fun MemberRow(
 
 private fun metaLine(member: Member): String {
     val parts = mutableListOf("node ${member.nodeId}")
-    member.clientVersion?.let { parts.add("v$it") }
+    versionLabel(member.clientVersion).takeIf { it.isNotEmpty() }?.let(parts::add)
     member.lastSeenMillis?.let { parts.add("seen ${relativeTime(it)}") }
     return parts.joinToString(" · ")
 }
