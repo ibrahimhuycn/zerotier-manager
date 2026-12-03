@@ -80,6 +80,45 @@ Notes for whoever writes the recipe:
 - `keystore.properties` is gitignored, so the build works without it.
 - The Gradle wrapper pins 8.13 and needs JDK 17–21 (F-Droid's server has 21).
 
+## Trademark permission email
+
+Send to `pr@zerotier.com` (address from the media kit). Kept here so the thread
+and the tracking issue can point at it.
+
+```text
+Subject: Permission request — unofficial GPL-3.0 client using the ZeroTier mark
+
+Hello,
+
+I maintain an unofficial, free-software client called "ZeroTier Manager"
+(GPL-3.0-or-later) for the ZeroTier Central API: it lists networks and members
+and toggles one member's "authorized" flag. GNOME desktop (GTK4) and Android
+(Compose, minSdk 26).
+
+  https://github.com/ibrahimhuycn/zerotier-manager
+
+Your media kit publishes the logo assets, but I could not find any usage terms
+or brand guidelines document, so I would rather ask than assume. Specifically:
+
+1. May I use the Quantum-branded icon as the Android launcher icon, and the
+   Gold icon for the desktop app?
+2. May the app be called "ZeroTier Manager"? The About screen and store
+   description already state: "Unofficial client. Not affiliated with,
+   endorsed by, or sponsored by ZeroTier, Inc. ZeroTier and the ZeroTier logo
+   are trademarks of ZeroTier, Inc."
+3. Is there a brand-guidelines or trademark policy document you can point me
+   to? The media kit page mentions "brand guidelines" but does not link one.
+4. Any required disclaimer wording or placement you would prefer?
+
+Distribution is GitHub releases (source + signed APK), with submission planned
+to F-Droid (their policy requires trademark permission) and IzzyOnDroid. If you
+would prefer a neutral name and icon, I will change both — it is a small edit,
+not an argument.
+
+Thank you,
+Ibrahim Hussain
+```
+
 ## Ready-to-paste RFP text
 
 Open <https://gitlab.com/fdroid/rfp/-/issues/new> and paste the body below.
