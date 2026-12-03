@@ -1,0 +1,7 @@
+# 0004 — The Android lock is a UI gate, not an auth-bound key
+
+The app requires the device's fingerprint or screen lock (`BIOMETRIC_WEAK | DEVICE_CREDENTIAL`) on launch and on every transition out of the foreground, and sets `FLAG_SECURE` so the member list never appears in the task switcher. The Keystore key itself is *not* created with `setUserAuthenticationRequired`, so the token is encrypted at rest but not cryptographically bound to authentication: someone who can execute code inside the unlocked app can still read it. Auth-binding forces either a biometric prompt on **every** token read (the token is read per API call, by design) or an in-memory token cache with its own wipe rules — for a single-user tool whose threat model is a lost or borrowed device, the gate plus Keystore-at-rest is proportionate.
+
+**Considered options:** `setUserAuthenticationRequired(true)` with a `CryptoObject` and a session token cache (stronger, more failure modes: key invalidation on biometric enrolment changes, prompt-per-session UX); no lock at all (loses the protection against a handed-over unlocked phone).
+
+**Consequences:** the lock is a usability boundary, not a security boundary, and the README says so. If the threat model widens — shared devices, higher-value networks — this is the decision to revisit first, and doing so invalidates the existing Keystore item, forcing a token re-entry on upgrade.

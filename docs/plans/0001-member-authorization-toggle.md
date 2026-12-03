@@ -118,3 +118,19 @@ ZEROTIER_API_BASE_URL=http://127.0.0.1:9000 cargo run -p zerotier-manager
 ```
 
 Build prerequisites: `gtk4-devel`, `libadwaita-devel`, `pkgconf`. Runtime: `gtk4`, `libadwaita`, `gnome-keyring`.
+
+## 7. Outcome (0.1.2)
+
+All four milestones shipped. Where the build diverged from the plan:
+
+| Planned | Built | Why |
+|---|---|---|
+| one binary | `gui` cargo feature | lets `cargo test` run without GTK development files |
+| `chrono` | a 12-line `relative_time` helper | one fewer dependency, covered by a test |
+| search entry in the headerbar | `Gtk.SearchBar` behind a toggle button | stable binding, same behaviour |
+| config unused | `last_network_id` restores the last network | the field already existed |
+
+An **Android client** was added after the map closed
+([ADR 0003](../adr/0003-android-is-a-separate-kotlin-client.md)): same API rules,
+Kotlin UI, no shared Rust core. Its acceptance is the same checklist as §10 of the
+PRD, exercised on device.

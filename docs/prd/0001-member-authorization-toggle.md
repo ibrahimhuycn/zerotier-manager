@@ -138,11 +138,27 @@ A failed **write** never replaces the list; only a failed **list read** shows th
 - [ ] **AC15** A second launch raises the existing window instead of starting a second instance.
 - [ ] **AC16** `install.sh` then `uninstall.sh` leaves no binary, desktop entry, icon or keyring item behind.
 - [ ] **AC17** Each IP address has a copy button that puts that address on the clipboard and shows a "Copied <address>" toast.
+- [ ] **AC18** The Android client satisfies AC1–AC13 (snackbars in place of toasts) and keeps the member list out of the task switcher.
 
 ## 11. Out of scope
 
 Tray icon, AppIndicator/KStatusNotifierItem, GNOME Shell extension, Quick Settings tile. Member CRUD beyond `authorized` (removal included). Network creation or settings. Organizations, invitations, SSO. Multi-account. Windows, macOS, other toolkits. Packaging as Flatpak or RPM. Autostart and background monitoring. Notifications on state changes made elsewhere.
 
-## 12. Open questions
+## 12. Android (0.1.2)
+
+A second client ships the same behaviour in Kotlin + Jetpack Compose — see
+[`android/README.md`](../../android/README.md); [ADR 0003](../adr/0003-android-is-a-separate-kotlin-client.md)
+records why it does not share the Rust core. Where it necessarily differs:
+
+- **Secret storage**: Android Keystore (AES-256-GCM, ciphertext in private prefs) instead of the Secret Service.
+- **UI gate**: fingerprint or screen lock on launch and whenever the app leaves the foreground, plus `FLAG_SECURE` so members never appear in the task switcher or a screenshot ([ADR 0004](../adr/0004-biometric-gate-is-ui-level.md)).
+- **Navigation**: `ModalNavigationDrawer` opened from the header, instead of `NavigationSplitView`.
+- **Sort control**: a dropdown in the app bar.
+- **Failure presentation**: the same classification and wording, shown as snackbars rather than toasts.
+
+Flows (§5), wording (§6), the failure table (§8) and the acceptance criteria (§10)
+apply to both clients.
+
+## 13. Open questions
 
 None. Every question that shaped this document is closed on the wayfinder map, each with its answer recorded in its ticket. Anything that resurfaces during implementation becomes a new ticket on a new map, not an assumption here.

@@ -6,6 +6,8 @@
 |---|---|---|
 | [0001](0001-token-storage-in-secret-service.md) | Store the API token in the Secret Service, not a password-encrypted file | accepted |
 | [0002](0002-toggle-commits-after-confirmation.md) | A toggle commits only after the server confirms | accepted |
+| [0003](0003-android-is-a-separate-kotlin-client.md) | Android is a separate Kotlin client, not a shared Rust core | accepted |
+| [0004](0004-biometric-gate-is-ui-level.md) | The Android lock is a UI gate, not an auth-bound key | accepted |
 
 ## Format
 

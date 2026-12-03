@@ -45,3 +45,15 @@ A **PRD** (`docs/prd/`) and an **implementation plan** (`docs/plans/`) for a GNO
 - Tray icon, AppIndicator/KStatusNotifierItem, GNOME Shell extension, Quick Settings tile.
 - Any member field other than `authorized` being editable (name, IP assignments, tags, capabilities); network CRUD; orgs; invitations; SSO.
 - Toolkits other than GTK4/libadwaita; non-Linux platforms.
+
+## Beyond this map
+
+The map closed when the PRD and plan were written. For the record, what happened
+afterwards:
+
+- Both clients were implemented and released as 0.1.2 — see the git history.
+- One decision here proved wrong in practice: validating a token with
+  `GET /status`. The API answers `200` even for a rejected token, so the desktop
+  app accepted garbage; validation moved to `GET /network` (PRD §5.1, `4524908`).
+- Android was built as a separate Kotlin client rather than a shared Rust core
+  (ADR 0003), and its lock is a UI gate rather than an auth-bound key (ADR 0004).

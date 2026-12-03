@@ -1,10 +1,27 @@
 # zerotier-manager
 
-A small GNOME app (Rust, GTK4 + libadwaita) that lists your ZeroTier networks, lists a network's members, and flips one member's `authorized` flag on and off.
+Two clients, one job: list your ZeroTier networks, list a network's members, and flip one member's `authorized` flag on or off.
 
-**Status: implemented.** 43 tests, `cargo clippy` clean. One write call to the API, no background service, no tray.
+- **Desktop** — Rust, GTK4 + libadwaita (GNOME)
+- **Android** — Kotlin, Jetpack Compose (minSdk 26)
 
-## Build
+**Status: 0.1.2, released.** 45 Rust tests, `cargo clippy` clean, a signed APK. One write call to the API, no background service, no tray.
+
+## Download
+
+| Platform | Asset | Requirements |
+|---|---|---|
+| Android | [`zerotier-manager-0.1.2.apk`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | Android 8+ (`adb install -r …`) |
+| Desktop | [`zerotier-manager-0.1.2-linux-x86_64.tar.gz`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | GTK 4.24 / libadwaita 1.10, a Secret Service provider |
+
+Desktop tarball:
+
+```sh
+tar xzf zerotier-manager-0.1.2-linux-x86_64.tar.gz -C ~/.local
+zerotier-manager
+```
+
+## Desktop: build
 
 ```sh
 sudo dnf install gtk4-devel libadwaita-devel pkgconf   # build
@@ -14,26 +31,34 @@ cargo build --release --features gui
 
 The GUI lives behind the `gui` feature so the API, secret and config layers build and test without GTK.
 
-## Install
+## Desktop: install
 
 ```sh
-./install.sh               # binary, .desktop and icon into ~/.local
-./uninstall.sh             # remove them
+./install.sh                   # binary, .desktop and icon into ~/.local
+./uninstall.sh                 # remove them
 ./uninstall.sh --purge-token   # also delete the keyring item
 ```
 
 The ZeroTier mark is a trademark of ZeroTier, Inc.; this app is unofficial. See
 [`docs/resources/icons/README.md`](docs/resources/icons/README.md) for provenance and variants.
 
-Then launch **ZeroTier Manager** from the app grid. First run asks for an API token, proves it with `GET /network`, and only then stores it in the login keyring.
+Launch **ZeroTier Manager** from the app grid. First run asks for an API token, proves it with `GET /network`, and only then stores it in the login keyring.
 
-## Run
+## Desktop: run
 
 ```sh
 cargo run --features gui -p zerotier-manager
 ```
 
 `ZEROTIER_API_BASE_URL` points the app at another endpoint. It accepts `https://` or a loopback `http://` only, so the override cannot be used to send the token somewhere remote in plaintext.
+
+## Android
+
+[`android/`](android/README.md) — Kotlin + Compose, `cd android && ./build.sh` (toolchain in `/opt`).
+
+Collapsible network sidebar, member list with per-IP copy buttons, pessimistic toggle, sort by Name / IP address / Last seen. The token is sealed by the Android Keystore, the app asks for fingerprint or screen lock on launch and whenever it leaves the foreground, and `FLAG_SECURE` keeps members out of the task switcher and screenshots.
+
+Its launcher icon is the **Quantum** ZeroTier mark, deliberately distinct from the official ZeroTier mobile app; desktop uses the Gold mark.
 
 ## Develop against the mock API
 
@@ -49,11 +74,13 @@ ZEROTIER_API_BASE_URL=http://127.0.0.1:9000 cargo run --features gui -p zerotier
 - Three seeded networks: "Home lab" (12 members, 9 authorized), "Guest wifi" (4), "Empty net" (0).
 - `POST /__mock__/reset` restores the fixtures.
 
-## Android
+For the Android emulator: `ZEROTIER_API_BASE_URL=http://10.0.2.2:9000 ./build.sh`.
 
-A Kotlin + Compose app with the same behaviour lives in [`android/`](android/README.md)
-(collapsible network sidebar, member list, pessimistic toggle, Keystore-backed token).
-Build it with `cd android && ./build.sh` (toolchain in `/opt`, see that README).
+## Security, on both platforms
+
+- The token is never written to a config file: Secret Service item on desktop, Keystore-sealed ciphertext on Android. Read per call, zeroized on desktop, never logged.
+- It is proven with `GET /network` before being stored — `GET /status` answers `200` even for a rejected token, so it proves nothing.
+- Android additionally gates the UI behind the device's fingerprint or screen lock, and sets `FLAG_SECURE`.
 
 ## Test
 
@@ -74,15 +101,15 @@ app/src/secret.rs     Token (zeroizing, redacting) + SecretStore over oo7
 app/src/config.rs     TOML: window size, last network. Never the token.
 app/src/ui/           NavigationSplitView, member ListView, token dialog, status pages
 mock/                 axum mock of the four endpoints the app uses
-android/              Kotlin + Compose app (APK), Quantum icon
+android/              Kotlin + Compose app (APK), Quantum icon, Keystore + biometric gate
 data/                 .desktop entry and app icon (SVG + 48–512px PNG)
 docs/resources/icons/ ZeroTier brand icon zips and provenance
 ```
 
 ## Docs
 
-- [`docs/prd/0001-member-authorization-toggle.md`](docs/prd/0001-member-authorization-toggle.md)
-- [`docs/plans/0001-member-authorization-toggle.md`](docs/plans/0001-member-authorization-toggle.md)
-- [`docs/adr/`](docs/adr/README.md) — token storage, toggle commit model
-- [`docs/api/zerotier-api-spec-v1.json`](docs/api/zerotier-api-spec-v1.json)
+- [`docs/prd/0001-member-authorization-toggle.md`](docs/prd/0001-member-authorization-toggle.md) — what and for whom
+- [`docs/plans/0001-member-authorization-toggle.md`](docs/plans/0001-member-authorization-toggle.md) — how it was built, and where it diverged
+- [`docs/adr/`](docs/adr/README.md) — token storage, toggle commit model, Android as a separate client, the biometric gate
+- [`docs/api/zerotier-api-spec-v1.json`](docs/api/zerotier-api-spec-v1.json) — the contract, verbatim
 - [`.scratch/member-authz-toggle/map.md`](.scratch/member-authz-toggle/map.md) — the decision map behind the design
