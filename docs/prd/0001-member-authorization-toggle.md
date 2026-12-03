@@ -65,7 +65,7 @@ Out of scope items are listed in §11.
 
 **Content — members.** `Gtk.ListView` over a `Gio.ListStore` (virtualised), filtered by `Gtk.FilterListModel` and ordered by `Gtk.SortListModel`. A `Gtk.SearchEntry` in the content headerbar filters case-insensitively over name and node ID.
 
-**Row anatomy.** Title = `name`, fallback "Unnamed member". Subtitle = node ID, then IP assignments when present. Second detail line = "Last seen <relative>" and `clientVersion` when present. Trailing `Gtk.Switch` with accessible label "Authorize <name or node ID>". No `description`: arbitrary length, unusable in a row.
+**Row anatomy.** Title = `name`, fallback "Unnamed member". Meta line = node ID, `clientVersion` and "last seen" when present. IP assignments get their own line, one address at a time, each followed by a copy button that puts that address on the clipboard and confirms with a toast. Trailing `Gtk.Switch` with accessible label "Authorize <name or node ID>". No `description`: arbitrary length, unusable in a row.
 
 **Ordering.** Authorized first, then most recently seen, then name (case-insensitive). Fixed; no sortable columns.
 
@@ -137,6 +137,7 @@ A failed **write** never replaces the list; only a failed **list read** shows th
 - [ ] **AC14** A missing keyring shows the install command and a Retry action; no token is ever written to disk.
 - [ ] **AC15** A second launch raises the existing window instead of starting a second instance.
 - [ ] **AC16** `install.sh` then `uninstall.sh` leaves no binary, desktop entry, icon or keyring item behind.
+- [ ] **AC17** Each IP address has a copy button that puts that address on the clipboard and shows a "Copied <address>" toast.
 
 ## 11. Out of scope
 

@@ -11,6 +11,7 @@ use gtk::prelude::*;
 use crate::models::Member;
 
 type Toggle = Box<dyn Fn(gtk::Switch, Member, bool)>;
+type Copy = Box<dyn Fn(String)>;
 
 pub struct MemberList {
     scrolled: gtk::ScrolledWindow,
@@ -20,6 +21,7 @@ pub struct MemberList {
     search_button: gtk::ToggleButton,
     filter: gtk::CustomFilter,
     on_toggle: Rc<RefCell<Option<Toggle>>>,
+    on_copy: Rc<RefCell<Option<Copy>>>,
 }
 
 impl Default for MemberList {
@@ -80,10 +82,12 @@ impl MemberList {
         let selection = gtk::NoSelection::new(Some(sorted));
 
         let on_toggle: Rc<RefCell<Option<Toggle>>> = Rc::new(RefCell::new(None));
+        let on_copy: Rc<RefCell<Option<Copy>>> = Rc::new(RefCell::new(None));
 
         let factory = gtk::SignalListItemFactory::new();
         {
             let on_toggle = on_toggle.clone();
+            let on_copy = on_copy.clone();
             factory.connect_bind(move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
                     return;
@@ -93,7 +97,7 @@ impl MemberList {
                     return;
                 };
 
-                let row = build_row(&member, on_toggle.clone());
+                let row = build_row(&member, on_toggle.clone(), on_copy.clone());
                 item.set_child(Some(&row));
             });
         }
@@ -149,6 +153,7 @@ impl MemberList {
             search_button,
             filter,
             on_toggle,
+            on_copy,
         }
     }
 
@@ -178,6 +183,11 @@ impl MemberList {
 
     pub fn on_toggle(&self, callback: impl Fn(gtk::Switch, Member, bool) + 'static) {
         *self.on_toggle.borrow_mut() = Some(Box::new(callback));
+    }
+
+    /// Called with the copied address, for user feedback.
+    pub fn on_copy(&self, callback: impl Fn(String) + 'static) {
+        *self.on_copy.borrow_mut() = Some(Box::new(callback));
     }
 
     pub fn set_members(&self, members: Vec<Member>) {
@@ -212,7 +222,11 @@ fn member_of(object: &glib::Object) -> Option<Member> {
         .map(|boxed| boxed.borrow::<Member>().clone())
 }
 
-fn build_row(member: &Member, on_toggle: Rc<RefCell<Option<Toggle>>>) -> gtk::Box {
+fn build_row(
+    member: &Member,
+    on_toggle: Rc<RefCell<Option<Toggle>>>,
+    on_copy: Rc<RefCell<Option<Copy>>>,
+) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     row.set_margin_top(8);
     row.set_margin_bottom(8);
@@ -228,7 +242,7 @@ fn build_row(member: &Member, on_toggle: Rc<RefCell<Option<Toggle>>>) -> gtk::Bo
     title.add_css_class("heading");
     title.set_ellipsize(gtk::pango::EllipsizeMode::End);
 
-    let subtitle = gtk::Label::new(Some(&detail_line(member)));
+    let subtitle = gtk::Label::new(Some(&meta_line(member)));
     subtitle.set_xalign(0.0);
     subtitle.add_css_class("dim-label");
     subtitle.add_css_class("caption");
@@ -236,6 +250,8 @@ fn build_row(member: &Member, on_toggle: Rc<RefCell<Option<Toggle>>>) -> gtk::Bo
 
     text.append(&title);
     text.append(&subtitle);
+    text.append(&ip_line(member, on_copy));
+
     row.append(&text);
 
     let switch = gtk::Switch::new();
@@ -262,11 +278,8 @@ fn build_row(member: &Member, on_toggle: Rc<RefCell<Option<Toggle>>>) -> gtk::Bo
     row
 }
 
-fn detail_line(member: &Member) -> String {
+fn meta_line(member: &Member) -> String {
     let mut parts = vec![format!("node {}", member.node_id())];
-    if !member.ip_assignments().is_empty() {
-        parts.push(member.ip_assignments().join(", "));
-    }
     if let Some(version) = member.client_version.as_deref() {
         parts.push(format!("v{version}"));
     }
@@ -274,6 +287,45 @@ fn detail_line(member: &Member) -> String {
         parts.push(format!("seen {}", relative_time(millis)));
     }
     parts.join(" · ")
+}
+
+/// One selectable address per assignment, each with its own copy button.
+fn ip_line(member: &Member, on_copy: Rc<RefCell<Option<Copy>>>) -> gtk::Box {
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    line.set_halign(gtk::Align::Start);
+    line.set_visible(!member.ip_assignments().is_empty());
+
+    for address in member.ip_assignments() {
+        let label = gtk::Label::new(Some(address));
+        label.set_xalign(0.0);
+        label.add_css_class("dim-label");
+        label.add_css_class("caption");
+        label.add_css_class("monospace");
+
+        let copy = gtk::Button::builder()
+            .icon_name("edit-copy-symbolic")
+            .tooltip_text(format!("Copy {address}"))
+            .build();
+        copy.add_css_class("flat");
+        copy.set_valign(gtk::Align::Center);
+        copy.update_property(&[gtk::accessible::Property::Label(&format!("Copy {address}"))]);
+
+        {
+            let address = address.clone();
+            let on_copy = on_copy.clone();
+            copy.connect_clicked(move |button| {
+                button.clipboard().set_text(&address);
+                if let Some(callback) = on_copy.borrow().as_ref() {
+                    callback(address.clone());
+                }
+            });
+        }
+
+        line.append(&label);
+        line.append(&copy);
+    }
+
+    line
 }
 
 /// Coarse, dependency-free relative time: "just now", "5m ago", "3h ago", "2d ago".

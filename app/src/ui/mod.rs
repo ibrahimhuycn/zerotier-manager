@@ -374,6 +374,16 @@ impl Ui {
 }
 
 pub fn build(app: &adw::Application) {
+    // Launching again activates this instance: raise the existing window rather
+    // than building a second UI on top of the first.
+    if let Some(window) = app
+        .active_window()
+        .or_else(|| app.windows().first().cloned())
+    {
+        window.present();
+        return;
+    }
+
     let config_path = Config::default_path();
     let config = Config::load_from(&config_path).unwrap_or_default();
 
@@ -485,6 +495,12 @@ pub fn build(app: &adw::Application) {
     {
         let handle = ui.clone();
         ui.member_error.on_retry(move || handle.reload_members());
+    }
+    {
+        let handle = ui.clone();
+        ui.members.on_copy(move |address| {
+            handle.toast(&format!("Copied {address}"));
+        });
     }
 
     add_actions(&ui);
