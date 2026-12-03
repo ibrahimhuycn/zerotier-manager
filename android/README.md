@@ -52,10 +52,12 @@ those hosts and nothing else.
 
 ## Lock
 
-On launch, and when returning after 60 s in the background, the app asks for the
-device's fingerprint **or** screen lock (`BiometricPrompt` with
-`BIOMETRIC_WEAK | DEVICE_CREDENTIAL`). Cancelling keeps it locked; **Unlock**
-retries. On a device with neither a fingerprint nor a screen lock, the lock
+The app asks for the device's fingerprint **or** screen lock (`BiometricPrompt`
+with `BIOMETRIC_WEAK | DEVICE_CREDENTIAL`) on launch, and locks again whenever it
+leaves the foreground — switching apps, going home, swiping the task away, the
+screen turning off or the device being locked (`onStop`, plus an
+`ACTION_SCREEN_OFF` receiver for the instant case). Cancelling keeps it locked;
+**Unlock** retries. On a device with neither a fingerprint nor a screen lock, the lock
 screen says so and offers *Continue without lock*.
 
 This is a gate on the UI, not encryption: the token underneath is still sealed by

@@ -1,7 +1,10 @@
 package mv.nis.zerotier.manager
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
-import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.biometric.BiometricManager
@@ -18,7 +21,16 @@ import androidx.fragment.app.FragmentActivity
 class MainActivity : FragmentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
-    private var stoppedAt = 0L
+    private var listening = false
+
+    /** The screen going off locks the device; lock the app at the same moment. */
+    private val screenOff = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                viewModel.lock()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,16 +47,26 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Re-lock when coming back after a while; immediate returns stay open.
-        if (stoppedAt > 0L && SystemClock.elapsedRealtime() - stoppedAt >= LOCK_AFTER_MS) {
-            viewModel.lock()
+        if (!listening) {
+            ContextCompat.registerReceiver(
+                this,
+                screenOff,
+                IntentFilter(Intent.ACTION_SCREEN_OFF),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            listening = true
         }
-        stoppedAt = 0L
     }
 
     override fun onStop() {
         super.onStop()
-        stoppedAt = SystemClock.elapsedRealtime()
+        // Leaving the foreground at all: switched away, screen off, device locked,
+        // task swiped away. Locking here covers every one of those.
+        viewModel.lock()
+        if (listening) {
+            runCatching { unregisterReceiver(screenOff) }
+            listening = false
+        }
     }
 
     /** Fingerprint, or whatever screen lock the device has (PIN/pattern/password). */
@@ -70,8 +92,10 @@ class MainActivity : FragmentActivity() {
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    // Dismissals are not failures: stay locked and stay quiet.
                     if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
-                        errorCode == BiometricPrompt.ERROR_USER_CANCELED
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                        errorCode == BiometricPrompt.ERROR_CANCELED
                     ) {
                         return
                     }
@@ -89,9 +113,6 @@ class MainActivity : FragmentActivity() {
         )
     }
 
-    private companion object {
-        const val LOCK_AFTER_MS = 60_000L
-    }
 }
 
 @Composable
