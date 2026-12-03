@@ -390,6 +390,9 @@ pub fn build(app: &adw::Application) {
     banner.set_revealed(false);
 
     let toast = adw::ToastOverlay::new();
+    // The window content is a vertical Box (banner + overlay); without this the
+    // split view only gets its natural height and the lower half stays empty.
+    toast.set_vexpand(true);
 
     let networks = network_list::NetworkList::new();
     let members = member_list::MemberList::new();
