@@ -29,9 +29,11 @@ Why do you want this app added to F-Droid:
 
 > F-Droid has no client for ZeroTier network administration. The official
 > ZeroTier app is not here, and flipping a member's authorization from a phone
-> otherwise means the proprietary web console. This app does exactly one job with
-> one API call, has no trackers, no proprietary dependencies and no Play Services,
-> and is small enough to audit in an afternoon.
+> otherwise means the proprietary web console. This app does one job: it sets a
+> single field (`authorized`) with one write, over three reads — the network list,
+> a network's members, and the account status used for the confirmation message.
+> No trackers, no proprietary dependencies, no Play Services, and small enough to
+> audit in an afternoon.
 
 Summary:
 
