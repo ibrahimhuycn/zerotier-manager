@@ -479,6 +479,21 @@ pub fn build(app: &adw::Application) {
 
     {
         let handle = ui.clone();
+        let sort = gtk::DropDown::from_strings(&["Name", "IP address", "Last seen"]);
+        sort.set_tooltip_text(Some("Sort members"));
+        sort.set_valign(gtk::Align::Center);
+        sort.connect_selected_notify(move |dropdown| {
+            let mode = match dropdown.selected() {
+                1 => member_list::SortMode::Ip,
+                2 => member_list::SortMode::LastSeen,
+                _ => member_list::SortMode::Name,
+            };
+            handle.members.set_sort_mode(mode);
+        });
+        member_header.pack_end(&sort);
+    }
+    {
+        let handle = ui.clone();
         ui.networks
             .on_activate(move |id, name| handle.open_network(id, name));
     }

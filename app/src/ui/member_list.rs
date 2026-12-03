@@ -11,6 +11,48 @@ use gtk::prelude::*;
 use crate::models::Member;
 
 type Toggle = Box<dyn Fn(gtk::Switch, Member, bool)>;
+
+/// How the member list is ordered. Authorization is deliberately not a key:
+/// sorting by it made rows jump out from under the cursor on every toggle.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SortMode {
+    #[default]
+    Name,
+    Ip,
+    LastSeen,
+}
+
+impl SortMode {
+    fn compare(self, a: &Member, b: &Member) -> std::cmp::Ordering {
+        let by_name = || {
+            a.display_name()
+                .to_lowercase()
+                .cmp(&b.display_name().to_lowercase())
+                .then_with(|| a.node_id().cmp(b.node_id()))
+        };
+        match self {
+            Self::Name => by_name(),
+            Self::Ip => match (first_ip(a), first_ip(b)) {
+                (Some(a), Some(b)) => a.cmp(&b).then_with(by_name),
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => by_name(),
+            },
+            Self::LastSeen => b
+                .last_seen_millis()
+                .unwrap_or(0)
+                .cmp(&a.last_seen_millis().unwrap_or(0))
+                .then_with(by_name),
+        }
+    }
+}
+
+fn first_ip(member: &Member) -> Option<std::net::IpAddr> {
+    member
+        .ip_assignments()
+        .iter()
+        .find_map(|address| address.parse().ok())
+}
 type Copy = Box<dyn Fn(String)>;
 
 pub struct MemberList {
@@ -20,6 +62,8 @@ pub struct MemberList {
     search_bar: gtk::SearchBar,
     search_button: gtk::ToggleButton,
     filter: gtk::CustomFilter,
+    sorter: gtk::CustomSorter,
+    sort_mode: Rc<std::cell::Cell<SortMode>>,
     on_toggle: Rc<RefCell<Option<Toggle>>>,
     on_copy: Rc<RefCell<Option<Copy>>>,
 }
@@ -52,33 +96,24 @@ impl MemberList {
             })
         };
 
-        let sorter = gtk::CustomSorter::new(|a, b| {
-            let (Some(a), Some(b)) = (member_of(a), member_of(b)) else {
-                return gtk::Ordering::Equal;
-            };
-            let ordering = b
-                .is_authorized()
-                .unwrap_or(false)
-                .cmp(&a.is_authorized().unwrap_or(false))
-                .then_with(|| {
-                    b.last_seen_millis()
-                        .unwrap_or(0)
-                        .cmp(&a.last_seen_millis().unwrap_or(0))
-                })
-                .then_with(|| {
-                    a.display_name()
-                        .to_lowercase()
-                        .cmp(&b.display_name().to_lowercase())
-                });
-            match ordering {
-                std::cmp::Ordering::Less => gtk::Ordering::Smaller,
-                std::cmp::Ordering::Equal => gtk::Ordering::Equal,
-                std::cmp::Ordering::Greater => gtk::Ordering::Larger,
-            }
-        });
+        let sort_mode: Rc<std::cell::Cell<SortMode>> =
+            Rc::new(std::cell::Cell::new(SortMode::default()));
+        let sorter = {
+            let sort_mode = sort_mode.clone();
+            gtk::CustomSorter::new(move |a, b| {
+                let (Some(a), Some(b)) = (member_of(a), member_of(b)) else {
+                    return gtk::Ordering::Equal;
+                };
+                match sort_mode.get().compare(&a, &b) {
+                    std::cmp::Ordering::Less => gtk::Ordering::Smaller,
+                    std::cmp::Ordering::Equal => gtk::Ordering::Equal,
+                    std::cmp::Ordering::Greater => gtk::Ordering::Larger,
+                }
+            })
+        };
 
         let filtered = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-        let sorted = gtk::SortListModel::new(Some(filtered), Some(sorter));
+        let sorted = gtk::SortListModel::new(Some(filtered), Some(sorter.clone()));
         let selection = gtk::NoSelection::new(Some(sorted));
 
         let on_toggle: Rc<RefCell<Option<Toggle>>> = Rc::new(RefCell::new(None));
@@ -152,6 +187,8 @@ impl MemberList {
             search_bar,
             search_button,
             filter,
+            sorter,
+            sort_mode,
             on_toggle,
             on_copy,
         }
@@ -183,6 +220,11 @@ impl MemberList {
 
     pub fn on_toggle(&self, callback: impl Fn(gtk::Switch, Member, bool) + 'static) {
         *self.on_toggle.borrow_mut() = Some(Box::new(callback));
+    }
+
+    pub fn set_sort_mode(&self, mode: SortMode) {
+        self.sort_mode.set(mode);
+        self.sorter.changed(gtk::SorterChange::Different);
     }
 
     /// Called with the copied address, for user feedback.
@@ -346,6 +388,68 @@ pub fn relative_time(millis: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::MemberConfig;
+
+    fn member(name: &str, node: &str, authorized: bool, ips: &[&str], seen: i64) -> Member {
+        Member {
+            node_id: Some(node.to_string()),
+            name: Some(name.to_string()),
+            config: MemberConfig {
+                authorized: Some(authorized),
+                ip_assignments: ips.iter().map(|ip| ip.to_string()).collect(),
+            },
+            last_seen: Some(seen),
+            client_version: None,
+        }
+    }
+
+    #[test]
+    fn name_sort_is_case_insensitive() {
+        let a = member("alpha", "0000000001", false, &[], 0);
+        let b = member("Beta", "0000000002", false, &[], 0);
+        assert_eq!(SortMode::Name.compare(&a, &b), std::cmp::Ordering::Less);
+    }
+
+    /// The reported bug: toggling authorization must not move a row.
+    #[test]
+    fn authorizing_does_not_change_name_order() {
+        let before = member("laptop", "abcdef0123", false, &["10.0.0.2"], 0);
+        let after = member("laptop", "abcdef0123", true, &["10.0.0.2"], 0);
+        let other = member("nas", "abcdef0124", true, &["10.0.0.3"], 0);
+
+        assert_eq!(
+            SortMode::Name.compare(&before, &other),
+            SortMode::Name.compare(&after, &other)
+        );
+        assert_eq!(
+            SortMode::Name.compare(&other, &before),
+            SortMode::Name.compare(&other, &after)
+        );
+    }
+
+    #[test]
+    fn ip_sort_is_numeric_and_puts_missing_addresses_last() {
+        let ten = member("b", "0000000002", false, &["10.0.0.2"], 0);
+        let nine = member("a", "0000000001", false, &["9.0.0.9"], 0);
+        let none = member("c", "0000000003", false, &[], 0);
+
+        assert_eq!(SortMode::Ip.compare(&nine, &ten), std::cmp::Ordering::Less);
+        assert_eq!(SortMode::Ip.compare(&ten, &none), std::cmp::Ordering::Less);
+        assert_eq!(
+            SortMode::Ip.compare(&none, &ten),
+            std::cmp::Ordering::Greater
+        );
+    }
+
+    #[test]
+    fn last_seen_sort_is_newest_first() {
+        let new = member("new", "0000000001", false, &[], 2_000);
+        let old = member("old", "0000000002", false, &[], 1_000);
+        assert_eq!(
+            SortMode::LastSeen.compare(&new, &old),
+            std::cmp::Ordering::Less
+        );
+    }
 
     #[test]
     fn relative_time_is_coarse_and_never_negative() {

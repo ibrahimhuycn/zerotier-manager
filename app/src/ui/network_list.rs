@@ -102,7 +102,14 @@ impl NetworkList {
         self.stack.set_visible_child_name("message");
     }
 
-    pub fn set_networks(&self, networks: Vec<Network>) {
+    pub fn set_networks(&self, mut networks: Vec<Network>) {
+        networks.sort_by(|a, b| {
+            a.display_name()
+                .to_lowercase()
+                .cmp(&b.display_name().to_lowercase())
+                .then_with(|| a.id.cmp(&b.id))
+        });
+
         while let Some(row) = self.list.row_at_index(0) {
             self.list.remove(&row);
         }

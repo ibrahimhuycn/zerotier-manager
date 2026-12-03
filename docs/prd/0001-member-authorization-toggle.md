@@ -67,7 +67,7 @@ Out of scope items are listed in §11.
 
 **Row anatomy.** Title = `name`, fallback "Unnamed member". Meta line = node ID, `clientVersion` and "last seen" when present. IP assignments get their own line, one address at a time, each followed by a copy button that puts that address on the clipboard and confirms with a toast. Trailing `Gtk.Switch` with accessible label "Authorize <name or node ID>". No `description`: arbitrary length, unusable in a row.
 
-**Ordering.** Authorized first, then most recently seen, then name (case-insensitive). Fixed; no sortable columns.
+**Ordering.** Members are ordered by **name** (case-insensitive) by default; a sort selector in the content header offers **Name**, **IP address** (numeric, members without an address last) and **Last seen** (newest first). Authorization is never a sort key, so toggling it never moves a row. The network sidebar is ordered by name.
 
 **Wording.** *Authorized* / *Not authorized*. Never enabled, active, approved or registered.
 
@@ -126,7 +126,7 @@ A failed **write** never replaces the list; only a failed **list read** shows th
 - [ ] **AC3** A valid token shows the account email and, on *Store*, survives an app restart without re-entry.
 - [ ] **AC4** The sidebar lists the account's networks with "N of M members authorized" and never shows an online count.
 - [ ] **AC5** Opening a network lists every member with name, node ID, IP assignments, last seen and client version when available.
-- [ ] **AC6** Authorized members sort first, then most recently seen, then name.
+- [ ] **AC6** Members sort by name by default; the header offers Name / IP address / Last seen, and toggling authorization does not move the row.
 - [ ] **AC7** Search filters by name and node ID, case-insensitively, without a network round-trip.
 - [ ] **AC8** A network with no members shows the empty status page, not an error.
 - [ ] **AC9** Toggling disables only that row's switch, then renders the server's `authorized` and `lastAuthorizedTime`/`lastDeauthorizedTime`.
