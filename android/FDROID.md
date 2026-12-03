@@ -17,9 +17,18 @@ merge request against [`fdroiddata`](https://gitlab.com/fdroid/fdroiddata) addin
 
 ## Antifeatures
 
-The app requires an account on **ZeroTier Central**, a proprietary service, so it
-should be submitted with the `NonFreeNet` antifeature — F-Droid allows this when
-declared.
+The app needs an account on **ZeroTier Central** (`api.zerotier.com`), a
+proprietary hosted service, so it should be submitted with the `NonFreeNet`
+antifeature — F-Droid allows this when declared.
+
+Worth stating precisely, because reviewers know the difference: ZeroTier's client
+and controller are open source (MPL-2.0), with a `nonfree/` directory under a
+source-available licence, and you can run your own controller plus your own
+planet/moon roots. That self-hosted controller exposes a *different* API —
+`/controller/network/...` authenticated with `X-ZT1-Auth`, and `authorized` at the
+top level of a member rather than under `config` — which this client does not
+speak. So `NonFreeNet` is accurate today, and supporting the controller API would
+remove both the dependency and the antifeature.
 
 ## Draft recipe
 
@@ -130,7 +139,8 @@ Description:
 > keeps members out of the task switcher and screenshots.
 >
 > Requires a ZeroTier account and an API token from ZeroTier Central
-> (NonFreeNet). Not affiliated with, endorsed by, or sponsored by ZeroTier, Inc.
+> (NonFreeNet). A self-hosted controller exposes a different API and is not
+> supported. Not affiliated with, endorsed by, or sponsored by ZeroTier, Inc.
 ```
 
 ### Build notes for the recipe

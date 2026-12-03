@@ -14,6 +14,8 @@ Two clients, one job: list your ZeroTier networks, list a network's members, and
 | Android | [`zerotier-manager-0.1.3.apk`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | Android 8+ (`adb install -r …`) |
 | Desktop | [`zerotier-manager-0.1.3-linux-x86_64.tar.gz`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | GTK 4.24 / libadwaita 1.10, a Secret Service provider |
 
+Both clients speak the **ZeroTier Central** API (`api.zerotier.com`), so they need a ZeroTier account and an API token. ZeroTier's client and controller are open source (MPL-2.0, with a `nonfree/` directory under a source-available licence) and you can run your own controller with your own planet/moon roots — but a self-hosted controller exposes a different local API (`/controller/...` with `X-ZT1-Auth`), which this client does not speak. **Central itself is a proprietary hosted service.**
+
 Desktop tarball:
 
 ```sh
