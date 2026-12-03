@@ -60,6 +60,10 @@ screen turning off or the device being locked (`onStop`, plus an
 **Unlock** retries. On a device with neither a fingerprint nor a screen lock, the lock
 screen says so and offers *Continue without lock*.
 
+`FLAG_SECURE` is set on the window: the task switcher shows no thumbnail, and
+Android refuses screenshots and screen recording of the app. That also blocks your
+own screenshots — drop the flag temporarily if you need to file a bug with one.
+
 This is a gate on the UI, not encryption: the token underneath is still sealed by
 the Android Keystore. Binding the key itself to authentication
 (`setUserAuthenticationRequired` + a `CryptoObject`) would stop an attacker with
