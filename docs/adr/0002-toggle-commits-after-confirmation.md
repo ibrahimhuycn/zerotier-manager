@@ -1,0 +1,7 @@
+# 0002 — A toggle commits after the server confirms
+
+The authorize switch moves only after a `200`, and the row is then re-rendered from the returned `Member` rather than from the requested value; while the request is in flight, that row's switch is disabled and other rows stay live. An optimistic flip was rejected because the failure modes here are not rare enough to hide behind a rollback: `403` (token lacks the authorize permission on that network), `404` (the member record was removed between reads), `429` (rate limiting at 20 requests/second on free accounts), and `5xx`; in each case an optimistic UI would have shown a state the controller never held, and the user's whole job is verifying that state. Confirmation also gives the `lastAuthorizedTime` / `lastDeauthorizedTime` values for free, from the authoritative object.
+
+**Considered options:** optimistic flip with rollback on failure — rejected for the flicker and for the window in which the UI lies; optimistic with a per-row "pending" badge — same lie with extra state; fire-and-forget then re-read the whole list — doubles the requests and reorders the list under the user's cursor.
+
+**Consequences:** each toggle costs one visible round-trip (tens to hundreds of milliseconds), and there is no rollback code to test. If a `200` returns an `authorized` value different from the request, the UI shows the server's value plus a toast — the server always wins.
