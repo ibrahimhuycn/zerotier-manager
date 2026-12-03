@@ -49,6 +49,12 @@ ZEROTIER_API_BASE_URL=http://127.0.0.1:9000 cargo run --features gui -p zerotier
 - Three seeded networks: "Home lab" (12 members, 9 authorized), "Guest wifi" (4), "Empty net" (0).
 - `POST /__mock__/reset` restores the fixtures.
 
+## Android
+
+A Kotlin + Compose app with the same behaviour lives in [`android/`](android/README.md)
+(collapsible network sidebar, member list, pessimistic toggle, Keystore-backed token).
+Build it with `cd android && ./gradlew assembleDebug`.
+
 ## Test
 
 ```sh
@@ -68,6 +74,7 @@ app/src/secret.rs     Token (zeroizing, redacting) + SecretStore over oo7
 app/src/config.rs     TOML: window size, last network. Never the token.
 app/src/ui/           NavigationSplitView, member ListView, token dialog, status pages
 mock/                 axum mock of the four endpoints the app uses
+android/              Kotlin + Compose app (APK), Quantum icon
 data/                 .desktop entry and app icon (SVG + 48–512px PNG)
 docs/resources/icons/ ZeroTier brand icon zips and provenance
 ```
