@@ -71,6 +71,8 @@ Out of scope items are listed in §11.
 
 **Wording.** *Authorized* / *Not authorized*. Never enabled, active, approved or registered.
 
+**About.** The header menu opens an About dialog with the version, the GPL-3.0 licence, the project and issue URLs, and the disclaimer: unofficial, ZeroTier and its logo are trademarks of ZeroTier, Inc., the icon is taken from their media kit and identifies the service this client talks to.
+
 **States.**
 
 | Surface | Loading | Empty | Error |
@@ -139,6 +141,7 @@ A failed **write** never replaces the list; only a failed **list read** shows th
 - [ ] **AC16** `install.sh` then `uninstall.sh` leaves no binary, desktop entry, icon or keyring item behind.
 - [ ] **AC17** Each IP address has a copy button that puts that address on the clipboard and shows a "Copied <address>" toast.
 - [ ] **AC18** The Android client satisfies AC1–AC13 (snackbars in place of toasts) and keeps the member list out of the task switcher.
+- [ ] **AC19** Both clients have an About page with the version, the GPL-3.0 licence, the source URL and the trademark disclaimer.
 
 ## 11. Out of scope
 
@@ -155,6 +158,7 @@ records why it does not share the Rust core. Where it necessarily differs:
 - **Navigation**: `ModalNavigationDrawer` opened from the header, instead of `NavigationSplitView`.
 - **Sort control**: a dropdown in the app bar.
 - **Failure presentation**: the same classification and wording, shown as snackbars rather than toasts.
+- **About**: a screen from the drawer, carrying the same disclaimer and licence links.
 
 Flows (§5), wording (§6), the failure table (§8) and the acceptance criteria (§10)
 apply to both clients.

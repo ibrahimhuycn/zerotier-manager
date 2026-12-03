@@ -1,0 +1,2 @@
+* About page with licence and trademark disclaimer
+* Launcher icon credited to the ZeroTier media kit

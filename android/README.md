@@ -4,7 +4,7 @@ Kotlin + Jetpack Compose + OkHttp. Same behaviour as the desktop app, no shared
 Rust code: the API contract is simple enough that duplicating it in ~200 lines of
 Kotlin was cheaper than an NDK/UniFFI pipeline.
 
-**0.1.2** — signed APK in the [latest release](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest).
+**0.1.3** — signed APK in the [latest release](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest).
 
 ## What it does
 
@@ -21,6 +21,7 @@ Kotlin was cheaper than an NDK/UniFFI pipeline.
 - Sort: Name (default), IP address, Last seen. Authorization is never a sort
   key, so toggling never moves a row.
 - Search over name and node ID.
+- About screen: version, GPL-3.0 licence, source link, and the trademark disclaimer (icon from the ZeroTier media kit).
 
 ## Build
 

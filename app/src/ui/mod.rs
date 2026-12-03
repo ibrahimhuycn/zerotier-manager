@@ -556,6 +556,30 @@ impl SecretStore for KeyringStore {
     }
 }
 
+/// Name, version, licence, and the trademark disclaimer for the icon.
+fn show_about(parent: &adw::ApplicationWindow) {
+    let about = adw::AboutDialog::new();
+    about.set_application_name("ZeroTier Manager");
+    about.set_application_icon("io.github.ibrahim.ZerotierManager");
+    about.set_version(env!("CARGO_PKG_VERSION"));
+    about.set_developer_name("Ibrahim Hussain");
+    about.set_developers(&["Ibrahim Hussain"]);
+    about.set_copyright("© 2026 Ibrahim Hussain");
+    about.set_comments(
+        "List your ZeroTier networks, list a network's members, and toggle one member's authorization.\n\n\
+         Unofficial client: not affiliated with, endorsed by, or sponsored by ZeroTier, Inc. \
+         ZeroTier and the ZeroTier logo are trademarks of ZeroTier, Inc. The application icon \
+         comes from the ZeroTier media kit and is used only to identify the service this client \
+         talks to.",
+    );
+    about.set_license_type(gtk::License::Gpl30);
+    about.set_website("https://github.com/ibrahimhuycn/zerotier-manager");
+    about.set_issue_url("https://github.com/ibrahimhuycn/zerotier-manager/issues");
+    about.set_support_url("https://github.com/ibrahimhuycn/zerotier-manager/issues");
+    about.add_link("ZeroTier media kit", "https://www.zerotier.com/media-kit/");
+    about.present(Some(parent));
+}
+
 fn add_actions(ui: &Rc<Ui>) {
     let replace = gio::SimpleAction::new("replace-token", None);
     {
@@ -571,6 +595,17 @@ fn add_actions(ui: &Rc<Ui>) {
     }
     ui.window.add_action(&remove);
 
+    let about = gio::SimpleAction::new("about", None);
+    {
+        let weak = Rc::downgrade(ui);
+        about.connect_activate(move |_, _| {
+            if let Some(ui) = weak.upgrade() {
+                show_about(&ui.window);
+            }
+        });
+    }
+    ui.window.add_action(&about);
+
     let refresh = gio::SimpleAction::new("refresh", None);
     {
         let ui = ui.clone();
@@ -582,6 +617,7 @@ fn add_actions(ui: &Rc<Ui>) {
     menu.append(Some("Refresh networks"), Some("win.refresh"));
     menu.append(Some("Replace token…"), Some("win.replace-token"));
     menu.append(Some("Remove token"), Some("win.remove-token"));
+    menu.append(Some("About ZeroTier Manager"), Some("win.about"));
 
     let button = gtk::MenuButton::builder()
         .icon_name("open-menu-symbolic")

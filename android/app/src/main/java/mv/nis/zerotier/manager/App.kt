@@ -14,10 +14,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
@@ -62,6 +65,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -84,6 +88,12 @@ fun App(viewModel: MainViewModel, onQuit: () -> Unit, onRequestUnlock: () -> Uni
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
+    }
+
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    if (showAbout) {
+        AboutScreen(onDismiss = { showAbout = false })
+        return
     }
 
     if (state.locked) {
@@ -178,6 +188,15 @@ fun App(viewModel: MainViewModel, onQuit: () -> Unit, onRequestUnlock: () -> Uni
                     selected = false,
                     onClick = {
                         viewModel.removeToken()
+                        scope.launch { drawerState.close() }
+                    },
+                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+                )
+                NavigationDrawerItem(
+                    label = { Text("About") },
+                    selected = false,
+                    onClick = {
+                        showAbout = true
                         scope.launch { drawerState.close() }
                     },
                     modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
@@ -433,6 +452,72 @@ private fun Placeholder(
         if (action != null && onAction != null) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = onAction) { Text(action) }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AboutScreen(onDismiss: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("About ZeroTier Manager") },
+                navigationIcon = {
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+        ) {
+            Text("ZeroTier Manager", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "Version ${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "List your ZeroTier networks, list a network's members, and toggle one " +
+                    "member's authorization.",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Unofficial client. Not affiliated with, endorsed by, or sponsored by " +
+                    "ZeroTier, Inc. ZeroTier and the ZeroTier logo are trademarks of ZeroTier, " +
+                    "Inc. The launcher icon comes from the ZeroTier media kit and is used only " +
+                    "to identify the service this client talks to.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "Licensed under the GNU General Public License, version 3 or later. " +
+                    "Source code is available under the same licence.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            TextButton(
+                onClick = { uriHandler.openUri("https://github.com/ibrahimhuycn/zerotier-manager") },
+            ) { Text("Source code") }
+            TextButton(
+                onClick = { uriHandler.openUri("https://www.zerotier.com/media-kit/") },
+            ) { Text("ZeroTier media kit") }
+            TextButton(
+                onClick = { uriHandler.openUri("https://www.gnu.org/licenses/gpl-3.0.html") },
+            ) { Text("GPL-3.0 licence") }
         }
     }
 }

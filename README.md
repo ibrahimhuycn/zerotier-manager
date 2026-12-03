@@ -5,19 +5,19 @@ Two clients, one job: list your ZeroTier networks, list a network's members, and
 - **Desktop** — Rust, GTK4 + libadwaita (GNOME)
 - **Android** — Kotlin, Jetpack Compose (minSdk 26)
 
-**Status: 0.1.2, released.** 45 Rust tests, `cargo clippy` clean, a signed APK. One write call to the API, no background service, no tray.
+**Status: 0.1.3, released.** 45 Rust tests, `cargo clippy` clean, a signed APK. One write call to the API, no background service, no tray.
 
 ## Download
 
 | Platform | Asset | Requirements |
 |---|---|---|
-| Android | [`zerotier-manager-0.1.2.apk`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | Android 8+ (`adb install -r …`) |
-| Desktop | [`zerotier-manager-0.1.2-linux-x86_64.tar.gz`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | GTK 4.24 / libadwaita 1.10, a Secret Service provider |
+| Android | [`zerotier-manager-0.1.3.apk`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | Android 8+ (`adb install -r …`) |
+| Desktop | [`zerotier-manager-0.1.3-linux-x86_64.tar.gz`](https://github.com/ibrahimhuycn/zerotier-manager/releases/latest) | GTK 4.24 / libadwaita 1.10, a Secret Service provider |
 
 Desktop tarball:
 
 ```sh
-tar xzf zerotier-manager-0.1.2-linux-x86_64.tar.gz -C ~/.local
+tar xzf zerotier-manager-0.1.3-linux-x86_64.tar.gz -C ~/.local
 zerotier-manager
 ```
 
@@ -81,6 +81,7 @@ For the Android emulator: `ZEROTIER_API_BASE_URL=http://10.0.2.2:9000 ./build.sh
 - The token is never written to a config file: Secret Service item on desktop, Keystore-sealed ciphertext on Android. Read per call, zeroized on desktop, never logged.
 - It is proven with `GET /network` before being stored — `GET /status` answers `200` even for a rejected token, so it proves nothing.
 - Android additionally gates the UI behind the device's fingerprint or screen lock, and sets `FLAG_SECURE`.
+- Both clients have an **About** page stating the licence and that they are unofficial: ZeroTier and the ZeroTier logo are trademarks of ZeroTier, Inc., and the icon comes from their [media kit](https://www.zerotier.com/media-kit/).
 
 ## Test
 

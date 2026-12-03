@@ -63,6 +63,42 @@ Notes for whoever writes the recipe:
 - `keystore.properties` is gitignored, so the build works without it.
 - The Gradle wrapper pins 8.13 and needs JDK 17–21 (F-Droid's server has 21).
 
+## Ready-to-paste RFP text
+
+Open <https://gitlab.com/fdroid/rfp/-/issues/new> and paste:
+
+```markdown
+### App details
+- **Name**: ZeroTier Manager
+- **Package**: mv.nis.zerotier.manager
+- **Source**: https://github.com/ibrahimhuycn/zerotier-manager (Android app in `android/`)
+- **Licence**: GPL-3.0-or-later
+- **Categories**: Connectivity
+- **Issue tracker**: https://github.com/ibrahimhuycn/zerotier-manager/issues
+
+### Description
+Unofficial client for the ZeroTier Central API. It lists the networks an API
+token can see, lists a network's members, and toggles one member's authorization.
+The token is proven with GET /network before storage, sealed by the Android
+Keystore, and the UI sits behind the device's fingerprint or screen lock.
+FLAG_SECURE keeps members out of the task switcher and screenshots.
+
+### Antifeatures
+- **NonFreeNet**: requires a ZeroTier Central account and an API token.
+
+### Build
+Gradle (wrapper 8.13, JDK 21), `subdir: android`, `assembleRelease`, output
+`app/build/outputs/apk/release/app-release-unsigned.apk`. No signing config is
+committed, so the release build is unsigned and F-Droid can sign it. Versions are
+tagged (`v0.1.3`) and the recipe can sed `versionCode`/`versionName`.
+
+### Notes
+- No proprietary dependencies, no trackers, no Play Services, no analytics.
+- The repository also contains a Rust/GTK desktop client; only `android/` is needed.
+- Trademark: "ZeroTier" is a trademark of ZeroTier, Inc. The app is unofficial,
+  says so in its About screen, and uses the distinct "Quantum" ZeroTier mark.
+```
+
 ## Name and trademark
 
 "ZeroTier" is a trademark of ZeroTier, Inc., and this app is unofficial. F-Droid
