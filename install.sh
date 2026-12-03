@@ -19,7 +19,12 @@ if [ "${SKIP_BUILD:-0}" != "1" ]; then
 fi
 
 install -Dm755 target/release/zerotier-manager "$PREFIX/bin/zerotier-manager"
-install -Dm644 "data/$APP_ID.desktop" "$PREFIX/share/applications/$APP_ID.desktop"
+# Absolute paths: the graphical session's PATH may not include ~/.local/bin.
+mkdir -p "$PREFIX/share/applications"
+sed -e "s|^Exec=zerotier-manager$|Exec=$PREFIX/bin/zerotier-manager|" \
+    -e "s|^Categories=Network;$|Categories=Network;\nTryExec=$PREFIX/bin/zerotier-manager|" \
+    "data/$APP_ID.desktop" > "$PREFIX/share/applications/$APP_ID.desktop"
+chmod 644 "$PREFIX/share/applications/$APP_ID.desktop"
 install -Dm644 "data/$APP_ID.svg" "$ICON_DIR/scalable/apps/$APP_ID.svg"
 
 for size in 48 64 128 256 512; do
