@@ -22,12 +22,20 @@ Kotlin was cheaper than an NDK/UniFFI pipeline.
 
 ## Build
 
-Requires JDK 17–21 and the Android SDK (`platforms;android-35`,
-`build-tools;35.0.0`), plus `ANDROID_HOME` or `android/local.properties`.
+The toolchain is installed system-wide, not in a home directory:
+
+| Tool | Location |
+|---|---|
+| JDK 21 (Temurin) | `/opt/jdk-21` — Fedora 45 packages only JDK 25 |
+| Android SDK (platform 35, build-tools 35.0.0) | `/opt/android-sdk` |
+| Gradle 8.13 | fetched and pinned by `gradle/wrapper` |
+
+`build.sh` sets `JAVA_HOME`/`ANDROID_HOME` for you:
 
 ```sh
 cd android
-./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./build.sh                                  # assembleDebug
+./build.sh installDebug                     # to a connected device
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -35,7 +43,7 @@ Point it at the mock (the emulator reaches the host at `10.0.2.2`):
 
 ```sh
 cargo run -p zt-mock &                     # from the repo root
-ZEROTIER_API_BASE_URL=http://10.0.2.2:9000 ./gradlew assembleDebug
+ZEROTIER_API_BASE_URL=http://10.0.2.2:9000 ./build.sh
 ```
 
 Only `https` and plaintext loopback (`10.0.2.2`, `127.0.0.1`, `localhost`) are

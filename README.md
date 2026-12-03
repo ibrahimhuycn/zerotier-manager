@@ -53,7 +53,7 @@ ZEROTIER_API_BASE_URL=http://127.0.0.1:9000 cargo run --features gui -p zerotier
 
 A Kotlin + Compose app with the same behaviour lives in [`android/`](android/README.md)
 (collapsible network sidebar, member list, pessimistic toggle, Keystore-backed token).
-Build it with `cd android && ./gradlew assembleDebug`.
+Build it with `cd android && ./build.sh` (toolchain in `/opt`, see that README).
 
 ## Test
 
