@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 
 APP_ID="io.github.ibrahim.ZerotierManager"
 PREFIX="${PREFIX:-$HOME/.local}"
+ICON_DIR="$PREFIX/share/icons/hicolor"
 
 if ! pkg-config --exists gtk4 libadwaita-1; then
   echo "Missing GTK4/libadwaita development files." >&2
@@ -13,16 +14,22 @@ if ! pkg-config --exists gtk4 libadwaita-1; then
   exit 1
 fi
 
-cargo build --release --features gui -p zerotier-manager
+if [ "${SKIP_BUILD:-0}" != "1" ]; then
+  cargo build --release --features gui -p zerotier-manager
+fi
 
 install -Dm755 target/release/zerotier-manager "$PREFIX/bin/zerotier-manager"
-install -Dm644 "$APP_ID.desktop" "$PREFIX/share/applications/$APP_ID.desktop"
-install -Dm644 "$APP_ID.svg" "$PREFIX/share/icons/hicolor/scalable/apps/$APP_ID.svg"
+install -Dm644 "data/$APP_ID.desktop" "$PREFIX/share/applications/$APP_ID.desktop"
+install -Dm644 "data/$APP_ID.svg" "$ICON_DIR/scalable/apps/$APP_ID.svg"
+
+for size in 48 64 128 256 512; do
+  install -Dm644 "data/icons/${size}.png" "$ICON_DIR/${size}x${size}/apps/$APP_ID.png"
+done
 
 command -v update-desktop-database >/dev/null 2>&1 &&
   update-desktop-database "$PREFIX/share/applications" >/dev/null 2>&1 || true
 command -v gtk-update-icon-cache >/dev/null 2>&1 &&
-  gtk-update-icon-cache -f -t "$PREFIX/share/icons/hicolor" >/dev/null 2>&1 || true
+  gtk-update-icon-cache -f -t "$ICON_DIR" >/dev/null 2>&1 || true
 
 echo "Installed to $PREFIX/bin/zerotier-manager"
 echo "Runtime dependency: gnome-keyring (sudo dnf install gnome-keyring)"

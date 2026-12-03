@@ -22,6 +22,9 @@ The GUI lives behind the `gui` feature so the API, secret and config layers buil
 ./uninstall.sh --purge-token   # also delete the keyring item
 ```
 
+The ZeroTier mark is a trademark of ZeroTier, Inc.; this app is unofficial. See
+[`docs/resources/icons/README.md`](docs/resources/icons/README.md) for provenance and variants.
+
 Then launch **ZeroTier Manager** from the app grid. First run asks for an API token, validates it with `GET /status`, and only then stores it in the login keyring.
 
 ## Run
@@ -65,6 +68,8 @@ app/src/secret.rs     Token (zeroizing, redacting) + SecretStore over oo7
 app/src/config.rs     TOML: window size, last network. Never the token.
 app/src/ui/           NavigationSplitView, member ListView, token dialog, status pages
 mock/                 axum mock of the four endpoints the app uses
+data/                 .desktop entry and app icon (SVG + 48–512px PNG)
+docs/resources/icons/ ZeroTier brand icon zips and provenance
 ```
 
 ## Docs
