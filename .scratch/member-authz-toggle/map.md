@@ -14,12 +14,12 @@ A **PRD** (`docs/prd/`) and an **implementation plan** (`docs/plans/`) for a GNO
 - Testing needs no live account: a mock API (workspace member `mock/`, axum) reproduces the four endpoints and every failure class by header.
 - Tracker: local markdown. Repo is not a git repo yet.
 - Target machine: Fedora 45, GNOME Shell 51.1, Wayland.
-- Secret Service is **not functional here**: `org.freedesktop.secrets` answers `UnknownMethod` to `ListCollections`, no D-Bus service file registers it, and `gnome-keyring` is not installed (available in the F45 repos).
+- Secret Service **does** answer on this machine's session bus: a probe stored, read back and deleted an item through `oo7`. The `gnome-keyring` RPM is not installed, so the missing-keyring path is code-complete but untested here.
 
 ## Decisions so far
 
 - [Decide what the single toggle acts on](issues/01-scope-of-the-toggle.md): a three-step browser — networks, then that network's members with details, then a per-member authorize switch. Nothing pinned in config; two reads, one write per toggle; the missing list schemas make the list models hand-derived.
-- [Research: GNOME-native secret storage options for Rust](issues/02-secret-storage-options.md): two viable Secret Service clients — oo7 0.7.3 (MSRV 1.95, portal-capable) and secret-service 6.0.0 (MSRV 1.89) — plus password-derived file encryption. The keyring path needs `gnome-keyring`; none is running today.
+- [Research: GNOME-native secret storage options for Rust](issues/02-secret-storage-options.md): two viable Secret Service clients — oo7 0.7.3 (MSRV 1.95, portal-capable) and secret-service 6.0.0 (MSRV 1.89) — plus password-derived file encryption. A Secret Service provider answers here, but the `gnome-keyring` RPM is absent — the dependency stands.
 - [Decide how the API token is stored and unlocked](issues/03-token-storage-policy.md): Secret Service via `oo7`, one item keyed by `application=zerotier-manager`; `gnome-keyring` declared a runtime dependency; missing/locked keyring is a blocking error, never plaintext; token read per call and zeroized. Threat model excludes an unlocked session.
 - [Decide token entry, validation and lifecycle](issues/04-token-provisioning-lifecycle.md): first-run modal with `GET /status` validation before anything is stored; token minted out of band (never via `POST /user/{id}/token`); menu offers replace/remove; mid-session `401` is a persistent banner with a Fix action, `403` is reported as a permission problem; the value is never displayed again.
 - [Decide the app surface and interaction](issues/05-app-surface-and-interaction.md): `Adw.NavigationSplitView` — networks in the sidebar (counts, never `onlineMemberCount`), members in the content pane, collapsing to push/pop when narrow; per-surface loading/empty/error states; members re-read on every open, no cache, no polling; wording is Authorized / Not authorized.

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ZeroTier Manager
+Comment=List ZeroTier networks and toggle member authorization
+Exec=zerotier-manager
+Icon=io.github.ibrahim.ZerotierManager
+Terminal=false
+Categories=Network;
+Keywords=zerotier;vpn;network;authorize;member;
+StartupNotify=true

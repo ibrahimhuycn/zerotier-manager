@@ -1,24 +1,76 @@
 # zerotier-manager
 
-A small GNOME desktop app (Rust, GTK4 + libadwaita) that lists your ZeroTier networks, lists a network's members, and flips one member's `authorized` flag on and off.
+A small GNOME app (Rust, GTK4 + libadwaita) that lists your ZeroTier networks, lists a network's members, and flips one member's `authorized` flag on and off.
 
-**Status: planned.** No application code exists yet. The PRD and implementation plan are written; building is a separate effort.
+**Status: implemented.** 43 tests, `cargo clippy` clean. One write call to the API, no background service, no tray.
 
-## Documents
+## Build
 
-| Path | What it is |
-|---|---|
-| [`docs/prd/0001-member-authorization-toggle.md`](docs/prd/0001-member-authorization-toggle.md) | The PRD: problem, users, scope, flows, UX, security, failures, acceptance criteria |
-| [`docs/plans/0001-member-authorization-toggle.md`](docs/plans/0001-member-authorization-toggle.md) | Implementation plan: workspace layout, dependencies, four milestones, risks |
-| [`docs/adr/`](docs/adr/README.md) | Two decisions recorded: token storage, toggle commit model |
-| [`docs/api/zerotier-api-spec-v1.json`](docs/api/zerotier-api-spec-v1.json) | ZeroTier Central API v1 OpenAPI spec, verbatim |
-| [`.scratch/member-authz-toggle/map.md`](.scratch/member-authz-toggle/map.md) | The wayfinder map the documents came from, with every decision ticket |
-| [`GLOSSARY.md`](GLOSSARY.md) | The project's vocabulary |
+```sh
+sudo dnf install gtk4-devel libadwaita-devel pkgconf   # build
+sudo dnf install gnome-keyring                          # run (Secret Service)
+cargo build --release --features gui
+```
 
-## Stack
+The GUI lives behind the `gui` feature so the API, secret and config layers build and test without GTK.
 
-- Rust 1.100, `gtk4` 0.11 (GTK 4.24), `libadwaita` 0.9 (Adw 1.10)
-- `tokio` + `reqwest` (rustls) behind a `glib` main-loop hand-off
-- Secret storage: Secret Service via `oo7`; `gnome-keyring` is a runtime dependency
-- Target: Fedora 45 / GNOME Shell 51 / Wayland
-- Build deps: `gtk4-devel`, `libadwaita-devel`, `pkgconf`
+## Install
+
+```sh
+./install.sh               # binary, .desktop and icon into ~/.local
+./uninstall.sh             # remove them
+./uninstall.sh --purge-token   # also delete the keyring item
+```
+
+Then launch **ZeroTier Manager** from the app grid. First run asks for an API token, validates it with `GET /status`, and only then stores it in the login keyring.
+
+## Run
+
+```sh
+cargo run --features gui -p zerotier-manager
+```
+
+`ZEROTIER_API_BASE_URL` points the app at another endpoint. It accepts `https://` or a loopback `http://` only, so the override cannot be used to send the token somewhere remote in plaintext.
+
+## Develop against the mock API
+
+No ZeroTier account or real token needed.
+
+```sh
+cargo run -p zt-mock &                      # http://127.0.0.1:9000
+ZEROTIER_API_BASE_URL=http://127.0.0.1:9000 cargo run --features gui -p zerotier-manager
+```
+
+- Any non-empty token works; the literal `invalid` returns `401`.
+- `X-Mock-Fault: 401|403|404|429|500` on a request reproduces each failure class.
+- Three seeded networks: "Home lab" (12 members, 9 authorized), "Guest wifi" (4), "Empty net" (0).
+- `POST /__mock__/reset` restores the fixtures.
+
+## Test
+
+```sh
+cargo test --workspace                            # API, models, config, secrets, mock
+cargo test -p zerotier-manager --features gui     # + UI helpers
+cargo clippy --workspace --features gui --all-targets
+```
+
+`wiremock` covers every status-code path of the client; `app/tests/against_mock.rs` drives the real client against the mock server over TCP.
+
+## Layout
+
+```
+app/src/api.rs        ApiClient: list_networks, list_members, set_authorized, validate_token
+app/src/models.rs     hand-derived wire models (the spec declares no list schemas)
+app/src/secret.rs     Token (zeroizing, redacting) + SecretStore over oo7
+app/src/config.rs     TOML: window size, last network. Never the token.
+app/src/ui/           NavigationSplitView, member ListView, token dialog, status pages
+mock/                 axum mock of the four endpoints the app uses
+```
+
+## Docs
+
+- [`docs/prd/0001-member-authorization-toggle.md`](docs/prd/0001-member-authorization-toggle.md)
+- [`docs/plans/0001-member-authorization-toggle.md`](docs/plans/0001-member-authorization-toggle.md)
+- [`docs/adr/`](docs/adr/README.md) — token storage, toggle commit model
+- [`docs/api/zerotier-api-spec-v1.json`](docs/api/zerotier-api-spec-v1.json)
+- [`.scratch/member-authz-toggle/map.md`](.scratch/member-authz-toggle/map.md) — the decision map behind the design

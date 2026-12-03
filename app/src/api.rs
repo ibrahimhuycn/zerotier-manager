@@ -72,8 +72,8 @@ impl ApiClient {
     }
 
     pub fn from_env() -> Result<Self, ApiError> {
-        let raw = std::env::var("ZEROTIER_API_BASE_URL")
-            .unwrap_or_else(|_| DEFAULT_BASE_URL.to_string());
+        let raw =
+            std::env::var("ZEROTIER_API_BASE_URL").unwrap_or_else(|_| DEFAULT_BASE_URL.to_string());
         Self::new(&raw)
     }
 
@@ -99,7 +99,10 @@ impl ApiClient {
         token: &str,
         network_id: &str,
     ) -> Result<Vec<Member>, ApiError> {
-        let request = self.authorized(self.endpoint(&format!("network/{network_id}/member"))?, token);
+        let request = self.authorized(
+            self.endpoint(&format!("network/{network_id}/member"))?,
+            token,
+        );
         decode(request.send().await.map_err(network_error)?).await
     }
 

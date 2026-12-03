@@ -213,7 +213,8 @@ mod tests {
     #[test]
     fn member_tolerates_null_authorized_and_missing_name() {
         let m: Member =
-            serde_json::from_str(r#"{"nodeId":"deadbeef00","config":{"authorized":null}}"#).unwrap();
+            serde_json::from_str(r#"{"nodeId":"deadbeef00","config":{"authorized":null}}"#)
+                .unwrap();
         assert_eq!(m.is_authorized(), None);
         assert_eq!(m.display_name(), "deadbeef00");
         assert!(m.ip_assignments().is_empty());
