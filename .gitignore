@@ -8,3 +8,5 @@ android/app/build/
 android/local.properties
 android/.kotlin/
 *.apk
+android/keystore/
+android/keystore.properties

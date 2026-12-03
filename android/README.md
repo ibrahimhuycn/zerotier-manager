@@ -50,6 +50,25 @@ Only `https` and plaintext loopback (`10.0.2.2`, `127.0.0.1`, `localhost`) are
 accepted; `res/xml/network_security_config.xml` allows cleartext for exactly
 those hosts and nothing else.
 
+## Release APK
+
+Signing material is generated locally and never committed (`.gitignore`):
+
+| File | Contents |
+|---|---|
+| `keystore/release.jks` | RSA 4096, alias `zerotier-manager`, 10 000 days |
+| `keystore.properties` | store/key password, mode `0600` |
+
+```sh
+./build.sh assembleRelease
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+Back up both files: Android identifies an app by its signing key, so losing them
+means uninstalling before any future update can be installed. This is a
+self-signed sideloading key, not a Play upload key, and R8 is off — enabling
+minification and resource shrinking would cut the 14 MB APK roughly in half.
+
 ## Icon
 
 The launcher icon is the **Quantum** ZeroTier mark, deliberately different from
