@@ -190,6 +190,9 @@ pub fn present(
                 },
                 move |result| match result {
                     Ok(()) => {
+                        // On first run can-close is false, and adw::Dialog::close()
+                        // is refused (returns false) while it is. Lift it first.
+                        dialog.set_can_close(true);
                         dialog.close();
                         if let Some(callback) = success.borrow_mut().take() {
                             callback();
