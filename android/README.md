@@ -50,6 +50,20 @@ Only `https` and plaintext loopback (`10.0.2.2`, `127.0.0.1`, `localhost`) are
 accepted; `res/xml/network_security_config.xml` allows cleartext for exactly
 those hosts and nothing else.
 
+## Lock
+
+On launch, and when returning after 60 s in the background, the app asks for the
+device's fingerprint **or** screen lock (`BiometricPrompt` with
+`BIOMETRIC_WEAK | DEVICE_CREDENTIAL`). Cancelling keeps it locked; **Unlock**
+retries. On a device with neither a fingerprint nor a screen lock, the lock
+screen says so and offers *Continue without lock*.
+
+This is a gate on the UI, not encryption: the token underneath is still sealed by
+the Android Keystore. Binding the key itself to authentication
+(`setUserAuthenticationRequired` + a `CryptoObject`) would stop an attacker with
+code execution on an unlocked device, at the cost of re-authenticating on every
+token read unless the token is cached in memory.
+
 ## Release APK
 
 Signing material is generated locally and never committed (`.gitignore`):

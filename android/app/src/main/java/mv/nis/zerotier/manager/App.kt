@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -77,12 +78,21 @@ private val SortMode.label: String
     }
 
 @Composable
-fun App(viewModel: MainViewModel, onQuit: () -> Unit) {
+fun App(viewModel: MainViewModel, onQuit: () -> Unit, onRequestUnlock: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
+    }
+
+    if (state.locked) {
+        LockScreen(
+            state = state,
+            onUnlock = onRequestUnlock,
+            onBypass = viewModel::unlock,
+        )
+        return
     }
 
     if (!state.hasToken || state.tokenDialog) {
@@ -423,6 +433,45 @@ private fun Placeholder(
         if (action != null && onAction != null) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = onAction) { Text(action) }
+        }
+    }
+}
+
+@Composable
+private fun LockScreen(
+    state: MainViewModel.UiState,
+    onUnlock: () -> Unit,
+    onBypass: () -> Unit,
+) {
+    LaunchedEffect(Unit) { onUnlock() }
+
+    Surface(Modifier.fillMaxSize()) {
+        Column(
+            Modifier.fillMaxSize().padding(32.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Icon(
+                Icons.Filled.Lock,
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text("Locked", style = MaterialTheme.typography.headlineSmall)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                state.lockMessage
+                    ?: "Unlock with your fingerprint or screen lock to manage members.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(24.dp))
+            Button(onClick = onUnlock) { Text("Unlock") }
+            if (state.lockCanBypass) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onBypass) { Text("Continue without lock") }
+            }
         }
     }
 }

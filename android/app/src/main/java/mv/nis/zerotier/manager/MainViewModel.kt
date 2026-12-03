@@ -30,6 +30,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val membersError: String? = null,
         val pendingNode: String? = null,
         val banner: Boolean = false,
+        val locked: Boolean = false,
+        val lockMessage: String? = null,
+        val lockCanBypass: Boolean = false,
         val sort: SortMode = SortMode.Name,
         val query: String = "",
         val searching: Boolean = false,
@@ -49,6 +52,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _state.update {
             it.copy(
                 hasToken = token != null,
+                locked = token != null,
                 tokenDialog = token == null,
                 sort = TokenStore.sortMode(context),
                 networksError = if (api == null) {
@@ -60,6 +64,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
         if (token != null) loadNetworks()
     }
+
+    fun unlock() = _state.update { it.copy(locked = false, lockMessage = null) }
+
+    fun lock() {
+        if (_state.value.hasToken) {
+            _state.update { it.copy(locked = true, lockMessage = null) }
+        }
+    }
+
+    /** No fingerprint and no screen lock at all: offer a way in. */
+    fun lockUnavailable(message: String) =
+        _state.update { it.copy(locked = true, lockMessage = message, lockCanBypass = true) }
+
+    /** Authentication was attempted and failed; do not offer a bypass. */
+    fun authenticationFailed(message: String) =
+        _state.update { it.copy(locked = true, lockMessage = message, lockCanBypass = false) }
 
     fun loadNetworks() {
         val client = api ?: return
